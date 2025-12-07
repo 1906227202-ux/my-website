@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文物幻方 - 全国性代表文物数字库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+        
+        body {
+            background-color: #fcfaf6; /* 更淡的米色背景 */
+            color: #000; /* 小字体黑色 */
+            line-height: 1.6;
+        }
+        
+        /* 导航栏样式 */
+        header {
+            background-color: #fcfaf6; /* 更淡的米色背景 */
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            color: #a81831; /* 暗红色，接近示例图片 */
+            margin-right: 10px;
+        }
+        
+        .logo span {
+            font-size: 14px;
+            color: #000; /* 小字体黑色 */
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+        
+        nav li {
+            margin: 0;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #000; /* 小字体黑色 */
+            font-weight: 500;
+            transition: color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #a81831;
+            transition: width 0.3s ease;
+        }
+        
+        nav a:hover {
+            color: #a81831; /* 鼠标悬停暗红色 */
+            transform: translateY(-1px);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-icon {
+            width: 26px;
+            height: 26px;
+            vertical-align: middle;
+            margin-right: 5px;
+            object-fit: contain;
+        }
+        
+        /* 移动端菜单按钮 */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #000;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+
+        
+        /* 主视觉区域样式 */
+        .hero {
+            background: linear-gradient(135deg, rgba(252,250,246,0.95) 0%, rgba(240,236,228,0.9) 100%),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><g fill="none" stroke="%23e8e0d4" stroke-width="1"><path d="M10 10h100v100H10z"/><path d="M60 10v100"/><path d="M10 60h100"/><path d="M30 30h60v60H30z"/><path d="M30 90h60"/><path d="M90 30v60"/></g></svg>');
+            padding: 80px 5% 90px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(168,24,49,0.05) 0%, transparent 70%);
+            animation: floating 20s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h2 {
+            font-size: 42px;
+            margin-bottom: 25px;
+            color: #a81831; /* 暗红色，接近示例图片 */
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        .hero p {
+            font-size: 20px;
+            max-width: 850px;
+            margin: 0 auto;
+            color: #333; /* 深灰色，更易读 */
+            line-height: 1.6;
+            font-weight: 400;
+            padding: 0 20px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 5% 70px;
+            }
+            
+            .hero h2 {
+                font-size: 32px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+                padding: 0 10px;
+            }
+        }
+        
+        /* 内容区域样式 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 5%;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #a81831; /* 暗红色，接近示例图片 */
+            border-left: 4px solid #a81831; /* 暗红色边框 */
+            padding-left: 10px;
+        }
+        
+        /* 文物地理分布样式 */
+        .distribution {
+            background-color: #ffffff; /* 白色背景，接近示例图片卡片样式 */
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        
+        .map-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .map-area {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .province-map {
+            width: 100%;
+            height: 350px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+
+        .provinces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .province-tag {
+            background-color: #fcfaf6; /* 更淡的米色背景 */
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #000; /* 小字体黑色 */
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .province-tag:hover, .province-tag.active {
+            background-color: #a81831; /* 暗红色，接近示例图片 */
+            color: white;
+        }
+
+        /* 省份标签滚动容器样式 */
+        .province-scroll-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 15px 0;
+        }
+
+        .province-scroll-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .province-scroll-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .province-scroll-container::-webkit-scrollbar-thumb {
+            background: #a81831;
+            border-radius: 3px;
+        }
+
+        .province-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #8a1428;
+        }
+
+        .province-tags {
+            display: inline-flex;
+            gap: 10px;
+        }
+        
+        /* 文物展示样式 */
+        .artifacts {
+            background-color: #ffffff; /* 白色背景，接近示例图片卡片样式 */
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .region-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .region-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #000; /* 小字体黑色 */
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .region-tab.active {
+            border-bottom: 2px solid #a81831; /* 暗红色边框 */
+            color: #a81831; /* 暗红色文字 */
+            font-weight: 500;
+        }
+        
+        .artifacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .artifact-card {
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .artifact-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .artifact-img {
+            height: 180px;
+            background-color: #fcfaf6; /* 更淡的米色背景 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+        }
+        
+        .artifact-info {
+            padding: 15px;
+        }
+        
+        .artifact-info h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #a81831; /* 暗红色，接近示例图片 */
+        }
+        
+        .artifact-info p {
+            font-size: 14px;
+            color: #000; /* 小字体黑色 */
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background-color: #fcfaf6; /* 更淡的米色背景 */
+            color: #000; /* 小字体黑色 */
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            nav ul {
+                margin-bottom: 15px;
+            }
+            
+            .search-login {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .search-box {
+                width: 60%;
+            }
+            
+            .hero h2 {
+                font-size: 28px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="logo">
+            <h1>文物幻方</h1>
+            <span>全国性代表文物数字库</span>
+        </div>
+        <nav>
+            <ul>
+                    <li><a href="#"><img src="文物图/图标/首页.png" alt="首页" class="nav-icon">首页</a></li>
+                    <li><a href="#"><img src="文物图/图标/导览.png" alt="导览" class="nav-icon">导览</a></li>
+                    <li><a href="#"><img src="文物图/图标/游戏.png" alt="游戏" class="nav-icon">游戏</a></li>
+                    <li><a href="#"><img src="文物图/图标/藏品.png" alt="藏品" class="nav-icon">藏品</a></li>
+                    <li><a href="#"><img src="文物图/图标/我的.png" alt="我的" class="nav-icon">我的</a></li>
+                </ul>
+        </nav>
+    </header>
+    <style>
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .nav-link:hover {
+            background-color: rgba(168, 24, 49, 0.1);
+            color: #a81831;
+        }
+    </style>
+
+    <!-- 主视觉区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>探寻华夏文明，品味地域瑰宝</h2>
+            <p>汇集全国各省代表性文物，展现中华文化多元一体格局，从北国草原到江南水乡，从西部边陲到东海之滨</p>
+        </div>
+    </section>
+
+    <!-- 主要内容区域 -->
+    <div class="container">
+        <!-- 文物地理分布 -->
+        <section class="distribution">
+            <h3 class="section-title">文物地理分布</h3>
+            <div class="map-container">
+                <div class="map-area">
+
+                    <img id="province-map" class="province-map" src="文物图/全国各省地图/北京.webp" alt="北京市地图">
+                    <div class="province-scroll-container">
+                        <div class="province-tags">
+                            <span class="province-tag">上海市</span>
+                            <span class="province-tag">云南省</span>
+                            <span class="province-tag">内蒙古自治区</span>
+                            <span class="province-tag">北京市</span>
+                            <span class="province-tag">台湾省</span>
+                            <span class="province-tag">吉林省</span>
+                            <span class="province-tag">四川省</span>
+                            <span class="province-tag">天津市</span>
+                            <span class="province-tag">宁夏回族自治区</span>
+                            <span class="province-tag">安徽省</span>
+                            <span class="province-tag">山东省</span>
+                            <span class="province-tag">山西省</span>
+                            <span class="province-tag">广东省</span>
+                            <span class="province-tag">广西壮族自治区</span>
+                            <span class="province-tag">新疆维吾尔自治区</span>
+                            <span class="province-tag">江苏省</span>
+                            <span class="province-tag">江西省</span>
+                            <span class="province-tag">河北省</span>
+                            <span class="province-tag">河南省</span>
+                            <span class="province-tag">浙江省</span>
+                            <span class="province-tag">海南省</span>
+                            <span class="province-tag">湖北省</span>
+                            <span class="province-tag">湖南省</span>
+                            <span class="province-tag">澳门特别行政区</span>
+                            <span class="province-tag">甘肃省</span>
+                            <span class="province-tag">福建省</span>
+                            <span class="province-tag">西藏自治区</span>
+                            <span class="province-tag">贵州省</span>
+                            <span class="province-tag">辽宁省</span>
+                            <span class="province-tag">重庆市</span>
+                            <span class="province-tag">陕西省</span>
+                            <span class="province-tag">青海省</span>
+                            <span class="province-tag">香港特别行政区</span>
+                            <span class="province-tag">黑龙江省</span>
+                        </div>
+                    </div>
+                    <div class="location-details">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            // 文物数据 - 34个省份的代表性文物
+            const artifactData = [
+                { name: '三星堆青铜纵目面具', province: '四川省', region: '西南地区', image: '文物图/img/三星堆青铜纵目面具（四川） (2).jpg' },
+                { name: '东平汉墓壁画《车马出行图》', province: '山东省', region: '华东地区', image: '文物图/img/东平汉墓壁画《车马出行图》（山东）.jpg' },
+                { name: '东汉说唱俑', province: '重庆市', region: '西南地区', image: '文物图/img/东汉说唱俑（重庆）.jpg' },
+                { name: '东汉铜车马', province: '贵州省', region: '西南地区', image: '文物图/img/东汉铜车马（贵州）.jpg' },
+                { name: '东汉错银铜牛灯', province: '江苏省', region: '华东地区', image: '文物图/img/东汉错银铜牛灯（江苏）.jpg' },
+                { name: '元代青花釉里红瓷仓', province: '江西省', region: '华东地区', image: '文物图/img/元代青花釉里红瓷仓（江西）.jpg' },
+                { name: '匈奴鹰顶金冠饰', province: '内蒙古自治区', region: '华北地区', image: '文物图/img/匈奴鹰顶金冠饰（内蒙古）.jpg' },
+                { name: '双体陶罐', province: '西藏自治区', region: '西南地区', image: '文物图/img/双体陶罐（西藏）.jpg' },
+                { name: '后母戊鼎', province: '北京市', region: '华北地区', image: '文物图/img/后母戊鼎（北京）.jpg' },
+                { name: '唐三彩骆驼载乐俑', province: '陕西省', region: '西北地区', image: '文物图/img/唐三彩骆驼载乐俑（陕西）.jpg' },
+                { name: '唐代石刻胡旋舞墓门', province: '宁夏回族自治区', region: '西北地区', image: '文物图/img/唐代石刻胡旋舞墓门（宁夏）.jpg' },
+                { name: '大克鼎', province: '上海市', region: '华东地区', image: '文物图/img/大克鼎（上海）.jpg' },
+                { name: '宋代木雕妈祖像', province: '福建省', region: '华东地区', image: '文物图/img/宋代木雕妈祖像（福建）.jpg' },
+                { name: '宋代青白釉花口凤首壶', province: '海南省', region: '华南地区', image: '文物图/img/宋代青白釉花口凤首壶（海南）.jpg' },
+                { name: '春秋铸客大鼎', province: '安徽省', region: '华东地区', image: '文物图/img/春秋铸客大鼎（安徽）.jpg' },
+                { name: '晋侯鸟尊', province: '山西省', region: '华北地区', image: '文物图/img/晋侯鸟尊（山西）.jpg' },
+                { name: '李郑屋汉墓陶器', province: '香港特别行政区', region: '华南地区', image: '文物图/img/李郑屋汉墓陶器（香港）.jpg' },
+                { name: '汉代五星出东方利中国锦护臂', province: '新疆维吾尔自治区', region: '西北地区', image: '文物图/img/汉代五星出东方利中国锦护臂（新疆）.jpg' },
+                { name: '清代《台湾舆图》', province: '台湾省', region: '华南地区', image: '文物图/img/清代《台湾舆图》（台湾）.jpg' },
+                { name: '釉里红缠枝牡丹纹玉壶春瓶', province: '澳门特别行政区', region: '华南地区', image: '文物图/img/明洪武釉里红缠枝牡丹纹玉壶春瓶（澳门）.jpg' },
+                { name: '渤海贞孝公主墓壁画', province: '吉林省', region: '东北地区', image: '文物图/img/渤海贞孝公主墓壁画（吉林）.jpg' },
+                { name: '舞蹈纹彩陶盆', province: '青海省', region: '西北地区', image: '文物图/img/舞蹈纹彩陶盆（青海）.jpg' },
+                { name: '良渚玉琮王', province: '浙江省', region: '华东地区', image: '文物图/img/良渚玉琮王（浙江）.jpg' },
+                { name: '西周兽面纹青铜盉', province: '广东省', region: '华南地区', image: '文物图/img/西周兽面纹青铜盉（广东）.jpg' },
+                { name: '西周夔纹铜禁', province: '天津市', region: '华北地区', image: '文物图/img/西周夔纹铜禁（天津）.jpg' },
+                { name: '西汉牛虎铜案', province: '云南省', region: '西南地区', image: '文物图/img/西汉牛虎铜案（云南）.jpg' },
+                { name: '西汉羽纹铜凤灯', province: '广西壮族自治区', region: '华南地区', image: '文物图/img/西汉羽纹铜凤灯（广西）.jpg' },
+                { name: '西汉金缕玉衣', province: '河北省', region: '华北地区', image: '文物图/img/西汉金缕玉衣（河北）.jpg' },
+                { name: '西汉马王堆T型帛画', province: '湖南省', region: '华中地区', image: '文物图/img/西汉马王堆T型帛画（湖南）.jpg' },
+                { name: '贾湖骨笛', province: '河南省', region: '华中地区', image: '文物图/img/贾湖骨笛（河南）.jpg' },
+                { name: '越王勾践剑', province: '湖北省', region: '华中地区', image: '文物图/img/越王勾践剑（湖北）.jpg' },
+                { name: '金代铜坐龙', province: '黑龙江省', region: '东北地区', image: '文物图/img/金代铜坐龙（黑龙江）.jpg' },
+                { name: '马踏飞燕', province: '甘肃省', region: '西北地区', image: '文物图/img/马踏飞燕（甘肃）.jpg' },
+                { name: '鸭形玻璃注', province: '辽宁省', region: '东北地区', image: '文物图/img/鸭形玻璃注（辽宁）.jpg' }
+            ];
+
+            // 地区与省份的映射关系
+            const regionProvinceMap = {
+                '全部': artifactData.map(item => item.province),
+                '华北地区': artifactData.filter(item => item.region === '华北地区').map(item => item.province),
+                '东北地区': artifactData.filter(item => item.region === '东北地区').map(item => item.province),
+                '华东地区': artifactData.filter(item => item.region === '华东地区').map(item => item.province),
+                '华中地区': artifactData.filter(item => item.region === '华中地区').map(item => item.province),
+                '华南地区': artifactData.filter(item => item.region === '华南地区').map(item => item.province),
+                '西南地区': artifactData.filter(item => item.region === '西南地区').map(item => item.province),
+                '西北地区': artifactData.filter(item => item.region === '西北地区').map(item => item.province)
+            };
+
+            // 动态生成文物卡片
+            function renderArtifacts(filteredArtifacts) {
+                const artifactsGrid = document.querySelector('.artifacts-grid');
+                artifactsGrid.innerHTML = '';
+
+                filteredArtifacts.forEach(artifact => {
+                    // 生成文物对应的HTML文件名，去除括号和地区信息
+                    let fileName = artifact.name;
+                    // 移除括号及其内容
+                    fileName = fileName.replace(/（[^）]*）/g, '');
+                    fileName = fileName.replace(/\([^)]*\)/g, '');
+                    // 生成链接路径
+                    const linkPath = `../DW/index-${fileName}.html`;
+                    
+                    const cardContainer = document.createElement('a');
+                    cardContainer.href = linkPath;
+                    cardContainer.className = 'artifact-card-link';
+                    cardContainer.style.display = 'block';
+                    cardContainer.style.textDecoration = 'none';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'artifact-card';
+                    
+                    // 为特定文物添加特殊处理
+                    let imgClass = '';
+                    if (artifact.name === '宋代木雕妈祖像') {
+                        imgClass = 'artifact-img-mazu';
+                    } else if (artifact.name === '西汉马王堆T型帛画') {
+                        imgClass = 'artifact-img-mawangdui';
+                    } else if (artifact.name === '东汉说唱俑') {
+                        imgClass = 'artifact-img-storyteller';
+                    } else if (artifact.name === '三星堆青铜纵目面具') {
+                        imgClass = 'artifact-img-sangxingdui';
+                    } else if (artifact.name === '舞蹈纹彩陶盆') {
+                        imgClass = 'artifact-img-dancepottery';
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="artifact-img">
+                            <img src="${artifact.image}" alt="${artifact.name}" class="${imgClass}">
+                        </div>
+                        <div class="artifact-info">
+                            <h3>${artifact.name}</h3>
+                            <p>${artifact.province}</p>
+                        </div>
+                    `;
+                    
+                    cardContainer.appendChild(card);
+                    artifactsGrid.appendChild(cardContainer);
+                });
+            }
+
+            // 初始化页面 - 默认显示全部文物
+            document.addEventListener('DOMContentLoaded', function() {
+                renderArtifacts(artifactData);
+                
+                // 为地区标签添加点击事件（跳过"全部"链接）
+                const regionTabs = document.querySelectorAll('.region-tab:not(a)');
+                regionTabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        // 更新选中状态
+                        document.querySelectorAll('.region-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // 获取选中的地区
+                        const selectedRegion = this.textContent;
+                        
+                        // 筛选文物
+                        let filteredArtifacts = artifactData.filter(artifact => 
+                            artifact.region === selectedRegion
+                        );
+                        
+                        // 重新渲染文物卡片
+                        renderArtifacts(filteredArtifacts);
+                    });
+                });
+            });
+        </script>
+
+        <!-- 各省代表性文物 -->
+        <section class="artifacts">
+            <h3 class="section-title">各省代表性文物</h3>
+            <div class="region-tabs">
+                <button class="region-tab">华北地区</button>
+                <button class="region-tab">东北地区</button>
+                <button class="region-tab">华东地区</button>
+                <button class="region-tab">华中地区</button>
+                <button class="region-tab">华南地区</button>
+                <button class="region-tab">西南地区</button>
+                <button class="region-tab">西北地区</button>
+                <a href="../index.分类.html" class="region-tab active" style="text-decoration: none;">全部</a>
+            </div>
+            <style>
+                .region-tabs {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-bottom: 20px;
+                    justify-content: center;
+                }
+                
+                .region-tab {
+                    background-color: #fcfaf6; /* 更淡的米色背景 */
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    color: #000; /* 小字体黑色 */
+                    cursor: pointer;
+                    transition: background-color 0.3s;
+                    border: none;
+                }
+                
+                .region-tab:hover, .region-tab.active {
+                    background-color: #8c1429; /* 按钮深暗红色，与上面按钮保持一致 */
+                    color: white;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                }
+                
+                .artifacts-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                    gap: 20px;
+                    margin-top: 20px;
+                }
+                
+                .artifact-card {
+                    border: 1px solid #eee;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    transition: transform 0.3s ease, box-shadow 0.3s ease;
+                    background-color: white;
+                }
+                
+                .artifact-card:hover {
+                    transform: translateY(-4px);
+                    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+                }
+                
+                .artifact-img {
+                    height: 200px;
+                    overflow: hidden;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background-color: #f5f5f5;
+                }
+                
+                .artifact-img img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.5s ease;
+                }
+                
+                /* 为宋代木雕妈祖像添加特殊样式，确保适中显示头部 */
+                .artifact-img img.artifact-img-mazu {
+                    object-position: center 20%;
+                }
+                
+                /* 为西汉马王堆T型帛画添加特殊样式，使其图片往下移动显示 */
+                .artifact-img img.artifact-img-mawangdui {
+                    object-position: center 40%;
+                }
+                .artifact-img img.artifact-img-storyteller {
+                    object-position: center 30%;
+                }
+                /* 为三星堆青铜纵目面具添加特殊样式，使其图片进一步往下移动漏出主体 */
+                .artifact-img img.artifact-img-sangxingdui {
+                    object-position: center 90%;
+                }
+                /* 为舞蹈纹彩陶盆添加特殊样式，使其图片往下移动显示更完整的文物 */
+                .artifact-img img.artifact-img-dancepottery {
+                    object-position: center 60%;
+                }
+                
+                .artifact-card:hover .artifact-img img {
+                    transform: scale(1.05);
+                }
+                
+                .artifact-info {
+                    padding: 15px;
+                }
+                
+                .artifact-info h3 {
+                    margin: 0 0 8px 0;
+                    font-size: 18px;
+                    color: #333;
+                }
+                
+                .artifact-info p {
+                    margin: 0;
+                    color: #666;
+                    font-size: 14px;
+                }
+            </style>
+            <div class="artifacts-grid">
+                <!-- 文物卡片将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>© 2025 文物幻方 - 全国性代表文物数字库</p>
+    </footer>
+
+    <script>
+        // 简单的交互功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 地区标签切换（跳过"全部"链接）
+            const regionTabs = document.querySelectorAll('.region-tab:not(a)');
+            regionTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.region-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // 省份标签切换和地图显示
+            const provinceTags = document.querySelectorAll('.province-tag');
+            const provinceMap = document.getElementById('province-map');
+            
+            // 省份名称到文件名的映射
+            const provinceNameMap = {
+                '北京市': '北京.webp',
+                '上海市': '上海.webp',
+                '天津市': '天津.jpg',
+                '重庆市': '重庆.jpg',
+                '河北省': '河北.webp',
+                '山西省': '山西.jpg',
+                '辽宁省': '辽宁.webp',
+                '吉林省': '吉林.webp',
+                '黑龙江省': '黑龙江.jpg',
+                '江苏省': '江苏.webp',
+                '浙江省': '浙江.webp',
+                '安徽省': '安徽.webp',
+                '福建省': '福建.webp',
+                '江西省': '江西.jpg',
+                '山东省': '山东.webp',
+                '河南省': '河南.webp',
+                '湖北省': '湖北.jpg',
+                '湖南省': '湖南.jpg',
+                '广东省': '广东.webp',
+                '广西壮族自治区': '广西.jpg',
+                '海南省': '海南.webp',
+                '四川省': '四川.webp',
+                '贵州省': '贵州.webp',
+                '云南省': '云南.webp',
+                '西藏自治区': '西藏.webp',
+                '陕西省': '陕西.webp',
+                '甘肃省': '甘肃.jpg',
+                '青海省': '青海.webp',
+                '宁夏回族自治区': '宁夏.webp',
+                '新疆维吾尔自治区': '新疆.webp',
+                '内蒙古自治区': '内蒙古.webp',
+                '台湾省': '台湾.webp',
+                '香港特别行政区': '香港.webp',
+                '澳门特别行政区': '澳门.webp'
+            };
+            
+            provinceTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    if (!this.classList.contains('more')) {
+                        provinceTags.forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        const provinceName = this.textContent;
+                        const imageFileName = provinceNameMap[provinceName];
+                        
+                        if (imageFileName) {
+                            provinceMap.src = `DW/文物图/全国各省地图/${imageFileName}`;
+                            provinceMap.alt = `${provinceName}地图`;
+                        } else {
+                            console.error(`未找到${provinceName}的地图图片`);
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

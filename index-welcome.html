@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="数字文物库 - 探索中国珍贵文物，体验沉浸式文化之旅">
+    <meta name="keywords" content="文物,博物馆,数字展示,三维模型,遗产文化">
+    <meta name="author" content="XX博物馆">
+    <title>数字文物库 - 探索中华文明瑰宝</title>
+    <style>
+        /* 全局样式 - 优化颜色方案 */
+        :root {
+            /* 主色调：更新为Figma设计中的中国红 */
+            --primary-color: #9c2c2c;
+            --primary-light: #b84c4c;
+            --primary-dark: #7c1c1c;
+            
+            /* 辅助色：更新青花瓷蓝色调 */
+            --secondary-color: #1a5c7a;
+            --secondary-light: #3a7c9a;
+            --secondary-dark: #0a3c5a;
+            
+            /* 强调色：更新青铜器色调 */
+            --accent-color: #d4a056;
+            --accent-light: #e6b876;
+            --accent-dark: #b48036;
+            
+            /* 中性色 */
+            --light-color: #f8f4f0; /* 更柔和的宣纸色 */
+            --medium-color: #ede4da; /* 浅米色，用于分隔区域 */
+            --dark-color: #221c1c; /* 深色文字，提高可读性 */
+            --text-color: #332d2d; /* 主要文字颜色 */
+            --text-secondary: #5a5050; /* 次要文字颜色 */
+            
+            /* 功能色 */
+            --success-color: #3a7352; /* 绿色，象征成功 */
+            --warning-color: #b86e35; /* 橙色，象征警告 */
+            --error-color: #a22e2e; /* 红色，象征错误 */
+            
+            /* 阴影和边框 */
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --border-radius: 16px; /* 更圆润的边角 */
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); /* 更流畅的过渡 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        /* 排版优化 - 更符合中国传统美学 */
+        h1, h2, h3, h4, h5, h6 {
+            line-height: 1.4;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-family: 'Noto Serif SC', 'SimSun', serif;
+        }
+        
+        h1 {
+            font-size: clamp(3.8rem, 12vw, 6.5rem);
+            letter-spacing: -0.02em;
+        }
+        
+        h2 {
+            font-size: clamp(2.4rem, 6vw, 3.8rem);
+            letter-spacing: -0.01em;
+        }
+        
+        h3 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: var(--accent-color);
+        }
+        
+        p {
+            margin-bottom: 1.2rem;
+            line-height: 1.85;
+            font-size: 1.1rem;
+        }
+        
+        a {
+            color: var(--primary-color);
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            line-height: 1.7;
+            color: var(--light-color);
+            background-color: var(--dark-color);
+            /* 添加细微的暗纹背景增加质感 */
+            background-image: url('data:image/svg+xml,%3Csvg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3CfeColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.15 0"/%3E%3C/filter%3E%3Crect width="100%" height="100%" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.9)),
+                        url('img/后母戊鼎（北京）.jpg') center/cover;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .welcome-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1.5s ease-out;
+        }
+
+        .welcome-logo {
+            font-size: 4rem;
+            color: white;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3), 0 0 60px rgba(255, 255, 255, 0.1);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .welcome-logo::before {
+            content: "⦿";
+            color: var(--accent-color);
+            font-size: 2rem;
+            position: absolute;
+            left: -3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            filter: drop-shadow(0 0 10px rgba(212, 160, 86, 0.5));
+        }
+
+        .welcome-slogan {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            color: white;
+            margin-bottom: 2.5rem;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .welcome-description {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 3rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .welcome-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .welcome-btn {
+            padding: 1.2rem 2.8rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-block;
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            border: 2px solid transparent;
+        }
+
+        .welcome-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+
+        .welcome-btn:hover::before {
+            left: 100%;
+        }
+
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 24px rgba(156, 44, 44, 0.4);
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(156, 44, 44, 0.5);
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: white;
+            border-color: white;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+
+        .copyright {
+            margin-top: 4rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.95;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .welcome-container {
+                padding: 2rem;
+            }
+
+            .welcome-logo {
+                font-size: 3rem;
+            }
+
+            .welcome-logo::before {
+                left: -2.5rem;
+                font-size: 1.5rem;
+            }
+
+            .welcome-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .welcome-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 1rem;
+            }
+
+            .welcome-container {
+                padding: 1.5rem;
+            }
+
+            .welcome-logo {
+                font-size: 2.5rem;
+            }
+
+            .welcome-logo::before {
+                display: none;
+            }
+
+            .welcome-slogan {
+                font-size: 1.8rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-container">
+        <h1 class="welcome-logo">数字文物库</h1>
+        <h2 class="welcome-slogan">探索中华文明瑰宝<br>感受千年文化魅力</h2>
+        <p class="welcome-description">我们致力于通过数字技术，让珍贵文物走进大众生活。探索、学习、体验中华文明的博大精深，从这里开始。</p>
+        
+        <div class="welcome-buttons">
+            <a href="index.分类.html" class="welcome-btn primary-btn">进入首页</a>
+            <a href="auth_simple.html" class="welcome-btn secondary-btn">登录/注册</a>
+        </div>
+
+        <div class="features">
+            <div class="feature-item">
+                <div class="feature-icon">🏺</div>
+                <h3 class="feature-title">丰富馆藏</h3>
+                <p class="feature-description">收录全国各大博物馆珍贵文物，高清展示，深度解析</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔍</div>
+                <h3 class="feature-title">三维体验</h3>
+                <p class="feature-description">沉浸式3D文物展示，360°全方位观察，感受文物细节</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📚</div>
+                <h3 class="feature-title">学术研究</h3>
+                <p class="feature-description">提供专业学术资料，支持文化研究与教育传播</p>
+            </div>
+        </div>
+
+        <p class="copyright">© 2024 数字文物库 版权所有</p>
+    </div>
+
+    <script>
+        // 添加滚动时的视差效果
+        window.addEventListener('mousemove', function(e) {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.querySelector('.welcome-container').style.transform = `translateX(${(x - 0.5) * 20}px) translateY(${(y - 0.5) * 20}px)`;
+        });
+
+        // 页面加载完成后的动画
+        window.addEventListener('load', function() {
+            // 可以添加额外的加载动画
+        });
+    </script>
+</body>
+</html>

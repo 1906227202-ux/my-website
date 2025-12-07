@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西汉牛虎铜案（云南） - 文物幻方数字博物馆</title>
+  <style>
+    /* 全局样式重置与基础配置（复用项目风格） */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    /* 定义主题颜色变量，与主站保持一致 */
+    :root {
+      --primary-color: #c3272b; /* 主题红色 */
+      --secondary-color: #d9a862; /* 辅助金色 */
+      --text-color: #333;
+      --bg-color: #faf7f2;
+      --card-bg: #fff;
+      --hover-color: #9e1f23;
+    }
+    body {
+      background-color: var(--bg-color); /* 页面背景色 */
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: var(--primary-color); /* 与主站导航一致，默认使用主题色 */
+      transition: color 0.3s ease;
+    }
+    a:hover {
+      color: var(--hover-color);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    /* 顶部导航栏（与主站风格统一） */
+    header {
+      background-color: var(--card-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color); /* 主题红色 */
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo::before {
+      content: "⦿";
+      color: var(--primary-color);
+      font-size: 1rem;
+      animation: pulse 2s infinite;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    .nav-links a {
+      font-weight: 500;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--primary-color);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+    
+    /* 收藏和书签按钮样式 */
+    .fav-bookmark-container {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .fav-btn, .book-btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 25px;
+      border: 2px solid var(--secondary-color);
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .fav-btn {
+      background-color: #fff3cd;
+      color: #856404;
+      border-color: #ffeaa7;
+    }
+    .fav-btn:hover {
+      background-color: #ffeaa7;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 207, 85, 0.3);
+    }
+    .book-btn {
+      background-color: #cce5ff;
+      color: #004085;
+      border-color: #b8daff;
+    }
+    .book-btn:hover {
+      background-color: #b8daff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(54, 162, 235, 0.3);
+    }
+    .auth-buttons button {
+      padding: 0.5rem 1.25rem;
+      border-radius: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 500;
+    }
+    .auth-buttons button:hover {
+      background-color: var(--hover-color); /* 加深红色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(195, 39, 43, 0.2);
+    }
+
+    /* 文物详情区：图片 + 文字简介 */
+    .artifact-detail {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap; /* 响应式时自动换行 */
+      gap: 2.5rem;
+    }
+    .detail-img {
+      flex: 1 1 400px; /* 增加图片区域的权重和最小宽度，使其更大 */
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-img:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+    .detail-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block; /* 消除图片底部间隙 */
+      transition: transform 0.5s ease;
+      max-height: 600px;
+    }
+    .detail-img:hover img {
+      transform: scale(1.03);
+    }
+    .detail-text {
+      flex: 0.7 1 300px; /* 略微减少文字区域的权重 */
+      padding: 1.5rem;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    }
+    .detail-title {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color); /* 使用主题色 */
+      font-weight: bold;
+      border-bottom: 2px solid var(--secondary-color);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+    }
+    .detail-meta {
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      font-style: italic;
+    }
+    .detail-desc {
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+    .detail-desc p {
+      margin-bottom: 1rem;
+      text-align: justify;
+    }
+
+    /* 相关推荐区：34省文物联动推荐 */
+    .related-recommendations {
+      max-width: 1200px;
+      margin: 4rem auto 3rem;
+      padding: 0 1.5rem;
+    }
+    .related-title {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      color: var(--primary-color);
+      text-align: center;
+      position: relative;
+      padding-bottom: 1rem;
+    }
+    .related-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background-color: var(--secondary-color);
+      border-radius: 2px;
+    }
+    .related-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .related-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .related-card:hover {
+      transform: translateY(-8px); /* 悬浮上移动画 */
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .related-img-container {
+      height: 200px;
+      overflow: hidden;
+    }
+    .related-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 图片自适应裁剪 */
+      transition: transform 0.5s ease;
+    }
+    .related-card:hover .related-img {
+      transform: scale(1.08);
+    }
+    .related-content {
+      padding: 1.25rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .related-title-card {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    .related-desc-short {
+      color: #666;
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+    .detail-btn-related {
+      padding: 0.6rem 1.25rem;
+      border-radius: 25px;
+      background-color: var(--secondary-color); /* 推荐卡片按钮色 */
+      color: white;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+    .detail-btn-related:hover {
+      background-color: #c38b4d; /* 按钮 hover 色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(217, 168, 98, 0.3);
+    }
+
+    /* 响应式适配（手机/平板优先） */
+    @media (max-width: 992px) {
+      .artifact-detail {
+        gap: 2rem;
+      }
+      .detail-img img {
+        max-height: 500px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+      .nav-container {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+      .artifact-detail {
+        flex-direction: column; /* 手机端图片在上，文字在下 */
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      .detail-img {
+        flex: 1 1 100%;
+        min-height: 300px;
+      }
+      .detail-img img {
+        max-height: 400px;
+      }
+      .detail-text {
+        flex: 1 1 100%;
+        padding: 1.25rem;
+      }
+      .detail-title {
+        font-size: 1.8rem;
+      }
+      .related-cards {
+        grid-template-columns: 1fr; /* 手机下单列布局 */
+        gap: 1.5rem;
+      }
+      .related-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    /* 动画效果 */
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* 页面加载动画 */
+    .artifact-detail, .related-recommendations {
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏（复用主站导航） -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">数字文物库</div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index-首页.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/首页.png" alt="首页" style="width: 20px; height: 20px; vertical-align: middle;">
+            首页
+          </a></li>
+          <li><a href="../a/导览.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/导览.png" alt="导览" style="width: 20px; height: 20px; vertical-align: middle;">
+           导览
+          </a></li>
+          <li><a href="../index.分类.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/藏品.png" alt="藏品" style="width: 20px; height: 20px; vertical-align: middle;">
+            藏品
+          </a></li>
+          <li><a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/游戏.png" alt="游戏" style="width: 20px; height: 20px; vertical-align: middle;">
+           游戏
+          </a></li>
+          <li><a href="../my_account.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/我的.png" alt="我的" style="width: 20px; height: 20px; vertical-align: middle;">
+            我的
+          </a></li>
+      
+      
+  </header>
+
+  <!-- 文物详情区 -->
+  <section class="artifact-detail">
+    <!-- 文物图片（使用本地img文件夹中的文物图片） -->
+    <div class="detail-img">
+      <img src="文物图/img/西汉牛虎铜案（云南）.jpg" alt="西汉牛虎铜案">
+    </div>
+    <!-- 文字简介 -->
+    <div class="detail-text">
+      <h2 class="detail-title">西汉牛虎铜案</h2>
+      <div class="detail-meta">西汉 · 青铜器 · 云南</div>
+      <div class="detail-desc">
+        <p>高43厘米，长76厘米，宽36厘米，1972年出土于云南省江川县李家山古墓群第24号墓。</p>
+        <p>此铜案造型独特，主体是一头大牛，牛背呈椭圆状，可作案面。大牛尾部有一只猛虎，正在撕咬牛尾，大牛腹下还有一头小牛犊。整器采用失蜡法铸造，工艺精湛，形象生动。</p>
+        <p>西汉牛虎铜案是云南青铜文化的代表性器物，它不仅展现了古代云南地区精湛的青铜铸造工艺，也反映了当地独特的文化信仰和审美观念。其牛虎相斗的主题可能与古代云南民族的图腾崇拜或神话传说有关。</p>
+      </div>
+      
+      <!-- 收藏和书签按钮 -->
+      <div class="fav-bookmark-container">
+        <button class="fav-btn">☆ 收藏</button>
+        <button class="book-btn">☆ 书签</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 相关推荐区（从34省文物中关联推荐） -->
+  <section class="related-recommendations">
+    <h2 class="related-title">同地域/同期文物推荐</h2>
+    <div class="related-cards">
+      <!-- 推荐卡片1：宋代木雕妈祖像（福建） -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/宋代木雕妈祖像（福建）.jpg" alt="宋代木雕妈祖像" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">宋代木雕妈祖像</h3>
+          <p class="related-desc-short">
+            宋代木雕艺术珍品，高108厘米，雕刻精美，神情端庄，是中国古代木雕艺术的杰出代表，反映了宋代海洋文化与民间信仰。
+          </p>
+          <a href="index-宋代木雕妈祖像.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片2：马踏飞燕（甘肃） -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/马踏飞燕（甘肃）.jpg" alt="马踏飞燕" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">马踏飞燕</h3>
+          <p class="related-desc-short">
+            东汉青铜器，高34.5厘米，长45厘米，以精湛的工艺表现出马踏飞燕的瞬间，被誉为"青铜之冠"。
+          </p>
+          <a href="index-马踏飞燕.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片3：西汉羽纹铜凤灯（广西） -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/西汉羽纹铜凤灯（广西）.jpg" alt="西汉羽纹铜凤灯" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">西汉羽纹铜凤灯</h3>
+          <p class="related-desc-short">
+            1971年广西合浦县出土，通高33厘米，长42厘米，造型为凤鸟衔鱼，设计精巧，具有环保功能，体现了汉代青铜工艺的高度成就。
+          </p>
+          <a href="index-西汉羽纹铜凤灯.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</body></html>

@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 - 文物幻方</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #3498db;
+        }
+
+        /* 移动端菜单按钮 */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #2c3e50;
+        }
+
+        /* 主容器样式 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 响应式样式 - 平板设备 */
+        @media (max-width: 768px) {
+            .navbar-container {
+                padding: 0 15px;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background-color: #fff;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                flex-direction: column;
+                padding: 20px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .nav-links li {
+                margin: 10px 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .page-title h1 {
+                font-size: 24px;
+            }
+            
+            .user-profile-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .profile-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .avatar {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .user-meta {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 响应式样式 - 移动设备 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .page-title h1 {
+                font-size: 20px;
+            }
+            
+            .avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .user-details h2 {
+                font-size: 20px;
+            }
+            
+            .profile-actions {
+                flex-direction: column;
+                width: 100%;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 10px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-number {
+                font-size: 28px;
+            }
+            
+            .section-title {
+                font-size: 18px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .section-more {
+                align-self: flex-end;
+                margin-top: -15px;
+            }
+            
+            .feature-item {
+                padding: 12px;
+            }
+            
+            .feature-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        /* 响应式样式 - 大型设备 */
+        @media (min-width: 1200px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* 页面标题 */
+        .page-title {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #2c3e50;
+        }
+
+        /* 用户信息卡片 */
+        .user-profile-card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 32px;
+            margin-right: 20px;
+        }
+
+        .user-details h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .user-details p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-outline {
+            background-color: #fff;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+
+        .btn-outline:hover {
+            background-color: #3498db;
+            color: #fff;
+        }
+
+        /* 用户元数据样式 */
+        .user-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #7f8c8d;
+            flex-wrap: wrap;
+        }
+
+        .meta-value {
+            color: #34495e;
+            font-weight: 500;
+        }
+        
+        /* 登录时间信息 */
+        .login-time-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        /* 数据概览卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        /* 最近活动区域 */
+        .recent-activities {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #f8f9fa;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 18px;
+            color: #3498db;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+
+        .activity-time {
+            font-size: 13px;
+            color: #95a5a6;
+        }
+
+        .no-activities {
+            text-align: center;
+            padding: 40px 0;
+            color: #95a5a6;
+            font-size: 16px;
+        }
+
+        /* 功能入口区域 */
+        .features-section {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-more {
+            font-size: 14px;
+            color: #3498db;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .section-more:hover {
+            color: #2980b9;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-item {
+            padding: 15px;
+            border: 1px solid #ecf0f1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .feature-item:hover::before {
+            left: 100%;
+        }
+
+        .feature-item:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #3498db;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            margin-right: 15px;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* 不同功能入口使用不同颜色的图标 */
+        #favorites-btn .feature-icon {
+            background-color: #e74c3c;
+        }
+
+        #history-btn .feature-icon {
+            background-color: #f39c12;
+        }
+
+        #downloads-btn .feature-icon {
+            background-color: #27ae60;
+        }
+
+        #settings-btn .feature-icon {
+            background-color: #9b59b6;
+        }
+
+        #notifications-btn .feature-icon {
+            background-color: #e67e22;
+        }
+
+        #help-btn .feature-icon {
+            background-color: #1abc9c;
+        }
+
+        #feedback-btn .feature-icon {
+            background-color: #34495e;
+        }
+
+        #collections-btn .feature-icon {
+            background-color: #16a085;
+        }
+
+        #bookmarks-btn .feature-icon {
+            background-color: #8e44ad;
+        }
+
+        #contributions-btn .feature-icon {
+            background-color: #2c3e50;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-text h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .feature-text p {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin: 0;
+        }
+
+        .feature-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: #e74c3c;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #333;
+            transform: rotate(90deg);
+        }
+
+        .modal-body h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        /* 收藏、书签和历史记录列表样式 */
+        .favorites-list,
+        .bookmarks-list,
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .favorite-item,
+        .bookmark-item,
+        .history-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .favorite-item:hover,
+        .bookmark-item:hover,
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background-color: #f0f0f0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .item-header h4 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-metadata {
+            font-size: 12px;
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .item-description {
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .item-footer {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        /* 统计信息样式 */
+        .history-stats,
+        .favorites-stats,
+        .bookmarks-stats {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #6c757d;
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+
+        /* 空状态图标样式 */
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #bdc3c7;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn,
+        .remove-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .view-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .remove-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .remove-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        /* 无内容提示 */
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-message p {
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        .empty-message .btn {
+            margin-top: 16px;
+        }
+
+        /* 页脚样式 */
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .footer-column h4 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: #3498db;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 20px;
+            border-top: 1px solid #34495e;
+            font-size: 14px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.分类.html" class="logo">文物幻方</a>
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.分类.html">首页</a></li>
+                <li><a href="./a/导览.html.html">导览</a></li>
+                <li><a href="index.分类.html">藏品</a></li>
+                <li><a href="my_account.html">我的</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 模态框结构 -->
+    <!-- 收藏模态框 -->
+    <div id="favorites-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('favorites-modal')">&times;</span>
+            <div class="modal-body">
+                <h3>我的收藏</h3>
+                <div id="favorites-list" class="favorites-list">
+                    <!-- 收藏项目将通过JavaScript动态添加 -->
+                    <div class="empty-message">
+                        <div class="empty-icon">★</div>
+                        <p>您还没有收藏任何文物</p>
+                        <p>浏览文物详情页时点击收藏按钮添加收藏</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 书签模态框 -->
+    <div id="bookmarks-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('bookmarks-modal')">&times;</span>
+            <div class="modal-body">
+                <h3>我的书签</h3>
+                <div id="bookmarks-list" class="bookmarks-list">
+                    <!-- 书签项目将通过JavaScript动态添加 -->
+                    <div class="empty-message">
+                        <div class="empty-icon">🔖</div>
+                        <p>您还没有添加任何书签</p>
+                        <p>浏览文物详情页时点击书签按钮添加书签</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 浏览历史模态框 -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('history-modal')">&times;</span>
+            <div class="modal-body">
+                <h3>浏览历史</h3>
+                <div id="history-list" class="history-list">
+                    <!-- 浏览历史项目将通过JavaScript动态添加 -->
+                    <div class="empty-message">
+                        <div class="empty-icon">🕒</div>
+                        <p>您还没有浏览记录</p>
+                        <p>浏览文物详情页将自动记录您的浏览历史</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="container">
+        <div class="page-title">
+            <h1>我的账户</h1>
+        </div>
+
+        <!-- 用户信息卡片 -->
+        <div class="user-profile-card">
+            <div class="profile-info">
+                <div class="avatar">游</div>
+                <div class="user-details">
+                <h2 id="username-display">游客用户</h2>
+                <p id="user-email">请登录以访问更多功能</p>
+                <div class="user-meta">
+                    <span id="member-since" style="display: none;">注册时间: <span class="meta-value">--</span></span>
+                    <span id="last-login" style="display: none;">上次登录: <span class="meta-value">--</span></span>
+                </div>
+                <div class="login-time-info" id="current-login-time" style="display: none;">
+                    当前登录时间: <span class="meta-value">--</span>
+                </div>
+            </div>
+            </div>
+            <div class="profile-actions">
+                <a href="auth_simple.html" class="btn btn-primary">登录/注册</a>
+                <button class="btn btn-outline" id="logout-btn" style="display: none;">退出登录</button>
+            </div>
+        </div>
+
+        <!-- 数据概览 -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-number" id="favorites-count">0</div>
+                <div class="stat-label">我的收藏</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="history-count">0</div>
+                <div class="stat-label">浏览历史</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-number" id="activity-count">0</div>
+                <div class="stat-label">活动积分</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="contributions-count">0</div>
+                <div class="stat-label">我的贡献</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="achievements-count">0</div>
+                <div class="stat-label">成就徽章</div>
+            </div>
+        </div>
+
+        <!-- 最近活动 -->
+        <div class="recent-activities">
+            <h2 class="section-title">最近活动</h2>
+            <ul class="activity-list" id="activity-list">
+                <li class="no-activities">
+                    登录后查看您的活动记录
+                </li>
+            </ul>
+        </div>
+
+        <!-- 功能入口区域 - 个人管理 -->
+        <div class="features-section">
+            <h2 class="section-title">
+                个人管理
+                <span class="section-more">查看全部</span>
+            </h2>
+            <div class="features-grid">
+                <div class="feature-item" id="favorites-btn">
+                    <div class="feature-icon">★</div>
+                    <div class="feature-text">
+                        <h3>我的收藏</h3>
+                        <p>查看您收藏的文物</p>
+                    </div>
+                    <span class="feature-badge" id="favorites-badge">0</span>
+                </div>
+                <div class="feature-item" id="history-btn">
+                    <div class="feature-icon">🕒</div>
+                    <div class="feature-text">
+                        <h3>浏览历史</h3>
+                        <p>查看您的浏览记录</p>
+                    </div>
+                </div>
+
+                <div class="feature-item" id="bookmarks-btn">
+                    <div class="feature-icon">🔖</div>
+                    <div class="feature-text">
+                        <h3>我的书签</h3>
+                        <p>查看保存的重要内容</p>
+                    </div>
+                    <span class="feature-badge" id="bookmarks-badge">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能入口区域 - 账户与设置 -->
+        <div class="features-section">
+            <h2 class="section-title">
+                账户与设置
+                <span class="section-more">查看全部</span>
+            </h2>
+            <div class="features-grid">
+                <div class="feature-item" id="settings-btn">
+                    <div class="feature-icon">⚙️</div>
+                    <div class="feature-text">
+                        <h3>账户设置</h3>
+                        <p>修改个人信息和偏好</p>
+                    </div>
+                </div>
+                <div class="feature-item" id="notifications-btn">
+                    <div class="feature-icon">🔔</div>
+                    <div class="feature-text">
+                        <h3>消息通知</h3>
+                        <p>查看最新消息和提醒</p>
+                    </div>
+                    <span class="feature-badge" id="notifications-badge">2</span>
+                </div>
+                <div class="feature-item" id="contributions-btn">
+                    <div class="feature-icon">💡</div>
+                    <div class="feature-text">
+                        <h3>我的贡献</h3>
+                        <p>查看您的平台贡献</p>
+                    </div>
+                </div>
+                <div class="feature-item" id="feedback-btn">
+                    <div class="feature-icon">💬</div>
+                    <div class="feature-text">
+                        <h3>意见反馈</h3>
+                        <p>提交建议和问题</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能入口区域 - 探索与发现 -->
+        <div class="features-section">
+            <h2 class="section-title">
+                探索与发现
+                <span class="section-more">查看全部</span>
+            </h2>
+            <div class="features-grid">
+                <div class="feature-item" id="collections-btn">
+                    <div class="feature-icon">🏛️</div>
+                    <div class="feature-text">
+                        <h3>专题收藏</h3>
+                        <p>浏览精选文物专题</p>
+                    </div>
+                </div>
+                <div class="feature-item" id="help-btn">
+                    <div class="feature-icon">❓</div>
+                    <div class="feature-text">
+                        <h3>帮助中心</h3>
+                        <p>获取使用帮助和指南</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h4>关于我们</h4>
+                    <ul>
+                        <li><a href="#">平台介绍</a></li>
+                        <li><a href="#">联系我们</a></li>
+                        <li><a href="#">加入我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>资源中心</h4>
+                    <ul>
+                        <li><a href="#">文物数据库</a></li>
+                        <li><a href="#">学术研究</a></li>
+                        <li><a href="#">教育资源</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>帮助与支持</h4>
+                    <ul>
+                        <li><a href="#">常见问题</a></li>
+                        <li><a href="user-agreement.html">用户协议</a></li>
+                        <li><a href="privacy-policy.html">隐私政策</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 文物幻方 版权所有</p>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.getElementById('nav-links');
+            
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+            
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 功能入口点击事件
+            setupFeatureClickEvents();
+            
+            // 退出登录按钮事件
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logoutUser);
+            }
+        });
+        
+        // 初始化测试数据
+        function initTestData() {
+            // 获取当前用户ID
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.id) return;
+            
+            const userId = currentUser.id;
+            
+            // 初始化收藏数据结构
+            let allFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+            if (!allFavorites[userId]) {
+                // 为当前用户添加测试收藏数据
+                allFavorites[userId] = [
+                    {
+                        id: 'index-后母戊鼎',
+                        title: '后母戊鼎',
+                        description: '商代晚期的青铜器，是中国现存最大的青铜器之一',
+                        url: 'DW/index-后母戊鼎.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() // 2小时前
+                    },
+                    {
+                        id: 'index-兵马俑',
+                        title: '兵马俑',
+                        description: '秦始皇陵的陪葬坑中的陶俑，被誉为世界第八大奇迹',
+                        url: 'DW/index-兵马俑.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString() // 1天前
+                    }
+                ];
+                localStorage.setItem('userFavorites', JSON.stringify(allFavorites));
+            }
+            
+            // 初始化书签数据结构
+            let allBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+            if (!allBookmarks[userId]) {
+                // 为当前用户添加测试书签数据
+                allBookmarks[userId] = [
+                    {
+                        id: 'index-四羊方尊',
+                        title: '四羊方尊',
+                        description: '商代晚期的青铜礼器，以其精美的造型和工艺著称',
+                        url: 'DW/index-四羊方尊.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() // 5小时前
+                    }
+                ];
+                localStorage.setItem('userBookmarks', JSON.stringify(allBookmarks));
+            }
+            
+            // 初始化浏览历史数据结构
+            let allHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+            if (!allHistory[userId]) {
+                // 为当前用户添加测试浏览历史数据
+                allHistory[userId] = [
+                    {
+                        id: 'index-后母戊鼎',
+                        title: '后母戊鼎',
+                        description: '商代晚期的青铜器，是中国现存最大的青铜器之一',
+                        url: 'DW/index-后母戊鼎.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() // 2小时前
+                    },
+                    {
+                        id: 'index-兵马俑',
+                        title: '兵马俑',
+                        description: '秦始皇陵的陪葬坑中的陶俑，被誉为世界第八大奇迹',
+                        url: 'DW/index-兵马俑.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString() // 3小时前
+                    },
+                    {
+                        id: 'index-四羊方尊',
+                        title: '四羊方尊',
+                        description: '商代晚期的青铜礼器，以其精美的造型和工艺著称',
+                        url: 'DW/index-四羊方尊.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() // 5小时前
+                    }
+                ];
+                localStorage.setItem('browseHistory', JSON.stringify(allHistory));
+            }
+        }
+        
+        // 初始化测试数据
+        function initTestData() {
+            // 获取当前用户ID
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.id) return;
+            
+            const userId = currentUser.id;
+            
+            // 初始化收藏数据结构
+            let allFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+            if (!allFavorites[userId]) {
+                // 为当前用户添加测试收藏数据
+                allFavorites[userId] = [
+                    {
+                        id: 'index-后母戊鼎',
+                        title: '后母戊鼎',
+                        description: '商代晚期的青铜器，是中国现存最大的青铜器之一',
+                        url: 'DW/index-后母戊鼎.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() // 2小时前
+                    },
+                    {
+                        id: 'index-兵马俑',
+                        title: '兵马俑',
+                        description: '秦始皇陵的陪葬坑中的陶俑，被誉为世界第八大奇迹',
+                        url: 'DW/index-兵马俑.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString() // 1天前
+                    }
+                ];
+                localStorage.setItem('userFavorites', JSON.stringify(allFavorites));
+            }
+            
+            // 初始化书签数据结构
+            let allBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+            if (!allBookmarks[userId]) {
+                // 为当前用户添加测试书签数据
+                allBookmarks[userId] = [
+                    {
+                        id: 'index-四羊方尊',
+                        title: '四羊方尊',
+                        description: '商代晚期的青铜礼器，以其精美的造型和工艺著称',
+                        url: 'DW/index-四羊方尊.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() // 5小时前
+                    }
+                ];
+                localStorage.setItem('userBookmarks', JSON.stringify(allBookmarks));
+            }
+            
+            // 初始化浏览历史数据结构
+            let allHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+            if (!allHistory[userId]) {
+                // 为当前用户添加测试浏览历史数据
+                allHistory[userId] = [
+                    {
+                        id: 'index-后母戊鼎',
+                        title: '后母戊鼎',
+                        description: '商代晚期的青铜器，是中国现存最大的青铜器之一',
+                        url: 'DW/index-后母戊鼎.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() // 2小时前
+                    },
+                    {
+                        id: 'index-兵马俑',
+                        title: '兵马俑',
+                        description: '秦始皇陵的陪葬坑中的陶俑，被誉为世界第八大奇迹',
+                        url: 'DW/index-兵马俑.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString() // 3小时前
+                    },
+                    {
+                        id: 'index-四羊方尊',
+                        title: '四羊方尊',
+                        description: '商代晚期的青铜礼器，以其精美的造型和工艺著称',
+                        url: 'DW/index-四羊方尊.html',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() // 5小时前
+                    }
+                ];
+                localStorage.setItem('browseHistory', JSON.stringify(allHistory));
+            }
+        }
+        
+        // 加载用户数据（模拟）
+        function loadUserData() {
+            // 模拟用户数据
+            const userData = {
+                favorites: Math.floor(Math.random() * 20) + 5,
+                history: Math.floor(Math.random() * 50) + 10,
+
+                activity: Math.floor(Math.random() * 100) + 20,
+                contributions: Math.floor(Math.random() * 10) + 1,
+                achievements: Math.floor(Math.random() * 5) + 1
+            };
+            
+            // 更新统计数据
+            document.getElementById('favorites-count').textContent = userData.favorites;
+            document.getElementById('history-count').textContent = userData.history;
+
+            document.getElementById('activity-count').textContent = userData.activity;
+            document.getElementById('contributions-count').textContent = userData.contributions;
+            document.getElementById('achievements-count').textContent = userData.achievements;
+            
+            // 更新收藏徽章
+            if (userData.favorites > 0) {
+                document.getElementById('favorites-badge').textContent = userData.favorites;
+                document.getElementById('favorites-badge').style.display = 'inline-block';
+            }
+        }
+        
+        // 加载最近活动（模拟）
+        function loadRecentActivities() {
+            // 模拟活动数据
+            const activities = [
+                { action: '收藏了', item: '后母戊鼎', time: '今天 14:30', icon: '★' },
+                { action: '下载了', item: '唐三彩骆驼载乐俑', time: '今天 11:45', icon: '📥' },
+                { action: '浏览了', item: '良渚玉琮王', time: '昨天 19:20', icon: '👁️' },
+                { action: '贡献了', item: '文物解说', time: '2天前', icon: '💡' },
+                { action: '获得了', item: '探索者徽章', time: '上周', icon: '🏆' }
+            ];
+            
+            // 清空活动列表
+            const activityList = document.getElementById('activity-list');
+            activityList.innerHTML = '';
+            
+            // 添加活动项
+            activities.forEach(activity => {
+                const li = document.createElement('li');
+                li.className = 'activity-item';
+                
+                li.innerHTML = `
+                    <div class="activity-icon">${activity.icon}</div>
+                    <div class="activity-content">
+                        <div class="activity-text">您${activity.action} <strong>${activity.item}</strong></div>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                `;
+                
+                activityList.appendChild(li);
+            });
+        }
+        
+        // 设置功能入口点击事件
+        function setupFeatureClickEvents() {
+            // 获取所有功能入口
+            const featureItems = document.querySelectorAll('.feature-item');
+            
+            featureItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const id = this.id;
+                    handleFeatureClick(id);
+                });
+            });
+        }
+        
+        // 处理功能入口点击
+        function handleFeatureClick(featureId) {
+            // 检查用户是否登录
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!user) {
+                // 未登录用户重定向到登录页面
+                window.location.href = 'auth_simple.html';
+                return;
+            }
+            
+            // 根据不同功能执行不同操作
+            switch(featureId) {
+                case 'favorites-btn':
+                    displayFavorites();
+                    document.getElementById('favorites-modal').style.display = 'flex';
+                    break;
+                case 'bookmarks-btn':
+                    displayBookmarks();
+                    document.getElementById('bookmarks-modal').style.display = 'flex';
+                    break;
+                case 'history-btn':
+                    displayHistory();
+                    document.getElementById('history-modal').style.display = 'flex';
+                    break;
+
+                case 'settings-btn':
+                    alert('账户设置功能正在开发中');
+                    break;
+                case 'notifications-btn':
+                    alert('您有2条未读消息');
+                    break;
+                case 'help-btn':
+                    alert('帮助中心功能正在开发中');
+                    break;
+                case 'feedback-btn':
+                    alert('意见反馈功能正在开发中');
+                    break;
+                case 'collections-btn':
+                    alert('专题收藏功能正在开发中');
+                    break;
+                case 'contributions-btn':
+                    alert('我的贡献功能正在开发中');
+                    break;
+                default:
+                    alert('功能正在开发中');
+            }
+        }
+        
+        // 显示用户收藏
+        function displayFavorites() {
+            // 确保用户已登录
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || !user.id) {
+                // 未登录用户重定向到登录页面
+                window.location.href = 'auth_simple.html';
+                return;
+            }
+            
+            // 获取按用户ID隔离的收藏数据
+            const allFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+            const favorites = allFavorites[user.id] || [];
+            
+            // 更新收藏数量徽章
+            const favoritesBadge = document.getElementById('favorites-badge');
+            if (favoritesBadge) {
+                favoritesBadge.textContent = favorites.length;
+                favoritesBadge.style.display = favorites.length > 0 ? 'inline-block' : 'none';
+            }
+            
+            // 获取收藏列表容器
+            const favoritesList = document.getElementById('favorites-list');
+            
+            if (favorites.length === 0) {
+                // 显示空状态
+                favoritesList.innerHTML = `
+                    <div class="empty-message">
+                        <div class="empty-icon">★</div>
+                        <p>您还没有收藏任何文物</p>
+                        <p>浏览文物详情页时点击收藏按钮添加收藏</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                `;
+            } else {
+                // 按时间戳排序（最新的在前）
+                favorites.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                // 创建收藏列表HTML
+                let favoritesHTML = `<div class="favorites-stats">共收藏了 ${favorites.length} 件文物</div>`;
+                
+                favorites.forEach((item, index) => {
+                    // 确保URL正确
+                    let url = item.url;
+                    if (!url || url.indexOf('http') !== 0) {
+                        // 如果没有URL或不是完整URL，尝试从ID构建
+                        const fileName = item.id + '.html';
+                        url = 'DW/' + fileName;
+                    }
+                    
+                    // 转义HTML以防止XSS
+                    function escapeHtml(text) {
+                        const div = document.createElement('div');
+                        div.textContent = text;
+                        return div.innerHTML;
+                    }
+                    
+                    // 获取文物类型或朝代信息（如果有）
+                    const metadata = item.metadata || {};
+                    const dynasty = metadata.dynasty || '';
+                    const type = metadata.type || '';
+                    const metadataText = dynasty && type ? `${dynasty} · ${type}` : dynasty || type;
+                    
+                    favoritesHTML += `
+                      <div class="favorite-item">
+                        <div class="item-info">
+                          <div class="item-header">
+                            <h4>${escapeHtml(item.title || '未知文物')}</h4>
+                            ${metadataText ? `<span class="item-metadata">${escapeHtml(metadataText)}</span>` : ''}
+                          </div>
+                          <p class="item-description">${escapeHtml(item.description || item.intro || '')}</p>
+                          <div class="item-footer">
+                            <small>收藏时间: ${formatDate(item.timestamp || new Date())}</small>
+                          </div>
+                        </div>
+                        <div class="item-actions">
+                          <button onclick="window.location.href='${escapeHtml(url)}'" class="view-btn">查看</button>
+                          <button onclick="removeFavorite('${escapeHtml(item.id)}', ${index})" class="remove-btn">移除</button>
+                        </div>
+                      </div>
+                    `;
+                });
+                
+                // 更新收藏列表
+                favoritesList.innerHTML = favoritesHTML;
+            }
+        }
+        
+        // 显示用户书签
+        function displayBookmarks() {
+            // 确保用户已登录
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || !user.id) {
+                // 未登录用户重定向到登录页面
+                window.location.href = 'auth_simple.html';
+                return;
+            }
+            
+            // 获取按用户ID隔离的书签数据
+            const allBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+            const bookmarks = allBookmarks[user.id] || [];
+            
+            // 更新书签数量徽章
+            const bookmarksBadge = document.getElementById('bookmarks-badge');
+            if (bookmarksBadge) {
+                bookmarksBadge.textContent = bookmarks.length;
+                bookmarksBadge.style.display = bookmarks.length > 0 ? 'inline-block' : 'none';
+            }
+            
+            // 获取书签列表容器
+            const bookmarksList = document.getElementById('bookmarks-list');
+            
+            if (bookmarks.length === 0) {
+                // 显示空状态
+                bookmarksList.innerHTML = `
+                    <div class="empty-message">
+                        <div class="empty-icon">🔖</div>
+                        <p>您还没有添加任何书签</p>
+                        <p>浏览文物详情页时点击书签按钮添加书签</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                `;
+            } else {
+                // 按时间戳排序（最新的在前）
+                bookmarks.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                // 创建书签列表HTML
+                let bookmarksHTML = `<div class="bookmarks-stats">共保存了 ${bookmarks.length} 个书签</div>`;
+                
+                bookmarks.forEach((item, index) => {
+                    // 确保URL正确
+                    let url = item.url;
+                    if (!url || url.indexOf('http') !== 0) {
+                        // 如果没有URL或不是完整URL，尝试从ID构建
+                        const fileName = item.id + '.html';
+                        url = 'DW/' + fileName;
+                    }
+                    
+                    // 转义HTML以防止XSS
+                    function escapeHtml(text) {
+                        const div = document.createElement('div');
+                        div.textContent = text;
+                        return div.innerHTML;
+                    }
+                    
+                    // 获取内容类型或标签信息（如果有）
+                    const metadata = item.metadata || {};
+                    const category = metadata.category || '';
+                    const tags = metadata.tags || [];
+                    const metadataText = tags.length > 0 ? tags.join(', ') : category;
+                    
+                    bookmarksHTML += `
+                      <div class="bookmark-item">
+                        <div class="item-info">
+                          <div class="item-header">
+                            <h4>${escapeHtml(item.title || '未知文物')}</h4>
+                            ${metadataText ? `<span class="item-metadata">${escapeHtml(metadataText)}</span>` : ''}
+                          </div>
+                          <p class="item-description">${escapeHtml(item.description || item.intro || '')}</p>
+                          <div class="item-footer">
+                            <small>添加时间: ${formatDate(item.timestamp || new Date())}</small>
+                          </div>
+                        </div>
+                        <div class="item-actions">
+                          <button onclick="window.location.href='${escapeHtml(url)}'" class="view-btn">查看</button>
+                          <button onclick="removeBookmark('${escapeHtml(item.id)}', ${index})" class="remove-btn">移除</button>
+                        </div>
+                      </div>
+                    `;
+                });
+                
+                // 更新书签列表
+                bookmarksList.innerHTML = bookmarksHTML;
+            }
+        }
+        
+        // 初始化页面时更新数量徽章
+         function updateCountBadges() {
+             const user = JSON.parse(localStorage.getItem('currentUser'));
+             if (!user || !user.id) return;
+             
+             // 获取当前用户的收藏和书签数据
+             const allFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+             const allBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+             
+             const favoritesCount = (allFavorites[user.id] || []).length;
+             const bookmarksCount = (allBookmarks[user.id] || []).length;
+               
+             // 更新收藏数量
+             const favoritesBadge = document.getElementById('favorites-badge');
+             if (favoritesBadge) {
+                 favoritesBadge.textContent = favoritesCount > 99 ? '99+' : favoritesCount;
+                 favoritesBadge.style.display = favoritesCount > 0 ? 'inline-block' : 'none';
+             }
+               
+             // 更新书签数量
+             const bookmarksBadge = document.getElementById('bookmarks-badge');
+             if (bookmarksBadge) {
+                 bookmarksBadge.textContent = bookmarksCount > 99 ? '99+' : bookmarksCount;
+                 bookmarksBadge.style.display = bookmarksCount > 0 ? 'inline-block' : 'none';
+             }
+         }
+          
+         // 添加点击事件到收藏和书签按钮
+         function addEventListeners() {
+             // 收藏按钮点击事件
+             const favoritesBtn = document.getElementById('favorites-btn');
+             if (favoritesBtn) {
+                 favoritesBtn.addEventListener('click', displayFavorites);
+             }
+             
+             // 书签按钮点击事件
+             const bookmarksBtn = document.getElementById('bookmarks-btn');
+             if (bookmarksBtn) {
+                 bookmarksBtn.addEventListener('click', displayBookmarks);
+             }
+         }
+          
+         // 在页面加载时初始化
+         document.addEventListener('DOMContentLoaded', function() {
+             updateCountBadges();
+             addEventListeners();
+             
+             // 添加localStorage变化监听，实现实时同步
+             window.addEventListener('storage', function(e) {
+                 // 如果是收藏或书签相关的数据发生变化
+                 if (e.key === 'userFavorites' || e.key === 'userBookmarks' || e.key.startsWith('favorite_') || e.key.startsWith('bookmark_')) {
+                     updateCountBadges();
+                     
+                     // 如果当前正在显示收藏或书签列表，更新显示
+                     const modal = document.getElementById('feature-modal');
+                     if (modal && modal.style.display === 'flex') {
+                         const modalContent = document.querySelector('.modal-body').innerHTML;
+                         if (modalContent.includes('我的收藏')) {
+                             displayFavorites();
+                         } else if (modalContent.includes('我的书签')) {
+                             displayBookmarks();
+                         }
+                     }
+                 }
+             });
+             
+             // 为了更好的实时体验，定时检查更新（当页面处于活动状态时）
+             let checkInterval;
+             
+             function startCheckInterval() {
+                 // 每3秒检查一次localStorage的变化
+                 checkInterval = setInterval(() => {
+                     // 获取当前localStorage中的收藏和书签数据
+                     const currentFavorites = localStorage.getItem('userFavorites');
+                     const currentBookmarks = localStorage.getItem('userBookmarks');
+                     
+                     // 与上次保存的值比较
+                     if (currentFavorites !== window.lastFavorites || currentBookmarks !== window.lastBookmarks) {
+                         updateCountBadges();
+                         
+                         // 更新上次保存的值
+                         window.lastFavorites = currentFavorites;
+                         window.lastBookmarks = currentBookmarks;
+                         
+                         // 如果当前正在显示收藏或书签列表，更新显示
+                         const modal = document.getElementById('feature-modal');
+                         if (modal && modal.style.display === 'flex') {
+                             const modalContent = document.querySelector('.modal-body').innerHTML;
+                             if (modalContent.includes('我的收藏')) {
+                                 displayFavorites();
+                             } else if (modalContent.includes('我的书签')) {
+                                 displayBookmarks();
+                             }
+                         }
+                     }
+                 }, 3000);
+             }
+             
+             function stopCheckInterval() {
+                 if (checkInterval) {
+                     clearInterval(checkInterval);
+                     checkInterval = null;
+                 }
+             }
+             
+             // 记录初始值
+             window.lastFavorites = localStorage.getItem('userFavorites');
+             window.lastBookmarks = localStorage.getItem('userBookmarks');
+             
+             // 页面聚焦时开始检查，失焦时停止检查
+             window.addEventListener('focus', startCheckInterval);
+             window.addEventListener('blur', stopCheckInterval);
+             
+             // 初始时启动检查
+             startCheckInterval();
+         });
+        
+        // 移除收藏
+        function removeFavorite(id, index) {
+            if (confirm('确定要移除这个收藏吗？')) {
+                const user = JSON.parse(localStorage.getItem('currentUser'));
+                if (!user || !user.id) return;
+                
+                // 获取按用户ID隔离的收藏数据
+                let allFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+                let favorites = allFavorites[user.id] || [];
+                
+                // 移除指定索引的收藏
+                favorites.splice(index, 1);
+                
+                // 更新用户收藏数据
+                allFavorites[user.id] = favorites;
+                localStorage.setItem('userFavorites', JSON.stringify(allFavorites));
+                
+                // 同时更新单个键值对，保持同步
+                localStorage.setItem(`favorite_${id}_${user.id}`, 'false');
+                
+                alert('收藏已移除');
+                displayFavorites(); // 重新显示更新后的收藏列表
+            }
+        }
+        
+        // 移除书签
+        function removeBookmark(id, index) {
+            if (confirm('确定要移除这个书签吗？')) {
+                const user = JSON.parse(localStorage.getItem('currentUser'));
+                if (!user || !user.id) return;
+                
+                // 获取按用户ID隔离的书签数据
+                let allBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+                let bookmarks = allBookmarks[user.id] || [];
+                
+                // 移除指定索引的书签
+                bookmarks.splice(index, 1);
+                
+                // 更新用户书签数据
+                allBookmarks[user.id] = bookmarks;
+                localStorage.setItem('userBookmarks', JSON.stringify(allBookmarks));
+                
+                // 同时更新单个键值对，保持同步
+                localStorage.setItem(`bookmark_${id}_${user.id}`, 'false');
+                
+                alert('书签已移除');
+                displayBookmarks(); // 重新显示更新后的书签列表
+            }
+        }
+        
+        // 日期格式化
+        function formatDate(timestamp) {
+            if (!timestamp) return '未知';
+            const date = new Date(timestamp);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 关闭模态框函数
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // 显示模态框
+        function showModal(content) {
+            // 创建模态框元素（如果不存在）
+            let modal = document.getElementById('feature-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'feature-modal';
+                modal.className = 'modal';
+                modal.innerHTML = `
+                  <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <div class="modal-body"></div>
+                  </div>
+                `;
+                document.body.appendChild(modal);
+                
+                // 添加关闭事件
+                document.querySelector('.close-modal').addEventListener('click', function() {
+                    modal.style.display = 'none';
+                });
+                
+                // 点击模态框外部关闭
+                window.addEventListener('click', function(event) {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 设置模态框内容
+            document.querySelector('.modal-body').innerHTML = content;
+            modal.style.display = 'flex';
+        }
+        
+        // 显示浏览历史
+        function displayHistory() {
+            // 确保用户已登录
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || !user.id) {
+                // 未登录用户重定向到登录页面
+                window.location.href = 'auth_simple.html';
+                return;
+            }
+            
+            // 获取按用户ID隔离的浏览历史数据
+            const allHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+            const history = allHistory[user.id] || [];
+            
+            // 获取历史记录列表容器
+            const historyList = document.getElementById('history-list');
+            
+            if (history.length === 0) {
+                // 显示空状态
+                historyList.innerHTML = `
+                    <div class="empty-message">
+                        <div class="empty-icon">🕒</div>
+                        <p>您还没有浏览记录</p>
+                        <p>浏览文物详情页将自动记录您的浏览历史</p>
+                        <button class="btn" onclick="window.location.href='index.分类.html'">去浏览文物</button>
+                    </div>
+                `;
+            } else {
+                // 按时间戳排序（最新的在前）
+                history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                // 限制显示最近20条记录
+                const recentHistory = history.slice(0, 20);
+                
+                // 创建历史记录列表HTML
+                let historyHTML = `<div class="history-stats">共浏览了 ${history.length} 件文物</div>`;
+                
+                recentHistory.forEach((item, index) => {
+                    // 确保URL正确
+                    let url = item.url;
+                    if (!url || url.indexOf('http') !== 0) {
+                        // 如果没有URL或不是完整URL，尝试从ID构建
+                        const fileName = item.id + '.html';
+                        url = 'DW/' + fileName;
+                    }
+                    
+                    // 转义HTML以防止XSS
+                    function escapeHtml(text) {
+                        const div = document.createElement('div');
+                        div.textContent = text;
+                        return div.innerHTML;
+                    }
+                    
+                    // 获取文物类型或朝代信息（如果有）
+                    const metadata = item.metadata || {};
+                    const dynasty = metadata.dynasty || '';
+                    const type = metadata.type || '';
+                    const metadataText = dynasty && type ? `${dynasty} · ${type}` : dynasty || type;
+                    
+                    historyHTML += `
+                      <div class="history-item">
+                        <div class="item-info">
+                          <div class="item-header">
+                            <h4>${escapeHtml(item.title || '未知文物')}</h4>
+                            ${metadataText ? `<span class="item-metadata">${escapeHtml(metadataText)}</span>` : ''}
+                          </div>
+                          <p class="item-description">${escapeHtml(item.description || item.intro || '')}</p>
+                          <div class="item-footer">
+                            <small>浏览时间: ${formatDate(item.timestamp || new Date())}</small>
+                          </div>
+                        </div>
+                        <div class="item-actions">
+                          <button onclick="window.location.href='${escapeHtml(url)}'" class="view-btn">查看</button>
+                        </div>
+                      </div>
+                    `;
+                });
+                
+                // 如果有更多历史记录，添加提示
+                if (history.length > 20) {
+                    historyHTML += '<div class="more-items">仅显示最近20条浏览记录</div>';
+                }
+                
+                // 更新历史记录列表
+                historyList.innerHTML = historyHTML;
+            }
+            
+            // 历史记录已经渲染到模态框中，不需要再调用showModal
+        }
+        
+        // 立即检查登录状态（不等待DOMContentLoaded，确保第一时间更新）
+        function checkLoginStatus() {
+            console.log('检查登录状态...');
+            try {
+                // 确保localStorage可用
+                if (typeof localStorage !== 'undefined' && localStorage) {
+                    // 首先检查isLoggedIn标志
+                    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                    // 获取用户数据
+                    const currentUserJson = localStorage.getItem('currentUser');
+                    
+                    console.log('登录状态检查:', { isLoggedIn, hasUserJson: !!currentUserJson });
+                    
+                    // 尝试解析用户信息，处理可能的JSON解析错误
+                    let currentUser = null;
+                    if (currentUserJson) {
+                        try {
+                            currentUser = JSON.parse(currentUserJson);
+                            console.log('用户信息解析成功:', currentUser);
+                        } catch (e) {
+                            console.error('解析用户信息失败:', e);
+                            // 清除损坏的数据
+                            localStorage.removeItem('currentUser');
+                            localStorage.setItem('isLoggedIn', 'false');
+                            currentUser = null;
+                        }
+                    }
+                    
+                    // 验证登录状态一致性
+                    if (isLoggedIn && !currentUser) {
+                        console.warn('登录状态不一致: isLoggedIn为true但无有效用户数据');
+                        localStorage.setItem('isLoggedIn', 'false');
+                    }
+                    
+                    // 确保DOM元素已加载
+                    if (document.getElementById('username-display')) {
+                        if (isLoggedIn && currentUser && currentUser.username) {
+                            // 用户已登录，更新UI显示用户信息
+                            const usernameDisplay = document.getElementById('username-display');
+                            const userEmail = document.getElementById('user-email');
+                            const avatar = document.querySelector('.avatar');
+                            const loginBtn = document.querySelector('.btn-primary');
+                            const logoutBtn = document.getElementById('logout-btn');
+                            
+                            // 更新用户信息显示
+                            usernameDisplay.textContent = currentUser.username;
+                            userEmail.textContent = currentUser.email || `${currentUser.username} 的账户`;
+                            
+                            // 更新头像
+                            if (avatar) {
+                                avatar.textContent = currentUser.username.charAt(0);
+                            }
+                            
+                            // 显示注册时间
+                            if (currentUser.registrationDate) {
+                                const memberSince = document.getElementById('member-since');
+                                if (memberSince) {
+                                    memberSince.style.display = 'inline-block';
+                                    const metaValue = memberSince.querySelector('.meta-value');
+                                    if (metaValue) {
+                                        metaValue.textContent = typeof formatDate === 'function' ? formatDate(currentUser.registrationDate) : new Date(currentUser.registrationDate).toLocaleDateString();
+                                    }
+                                }
+                            }
+                            
+                            // 显示上次登录时间
+                            if (currentUser.lastLoginTime && currentUser.lastLoginTime !== currentUser.loginTime) {
+                                const lastLogin = document.getElementById('last-login');
+                                if (lastLogin) {
+                                    lastLogin.style.display = 'inline-block';
+                                    const metaValue = lastLogin.querySelector('.meta-value');
+                                    if (metaValue) {
+                                        metaValue.textContent = typeof formatDate === 'function' ? formatDate(currentUser.lastLoginTime) : new Date(currentUser.lastLoginTime).toLocaleString();
+                                    }
+                                }
+                            }
+                            
+                            // 显示当前登录时间
+                            if (currentUser.loginTime) {
+                                const currentLoginTime = document.getElementById('current-login-time');
+                                if (currentLoginTime) {
+                                    currentLoginTime.style.display = 'block';
+                                    const metaValue = currentLoginTime.querySelector('.meta-value');
+                                    if (metaValue) {
+                                        metaValue.textContent = typeof formatDate === 'function' ? formatDate(currentUser.loginTime) : new Date(currentUser.loginTime).toLocaleString();
+                                    }
+                                }
+                            }
+                            
+                            // 更新按钮显示
+                            if (loginBtn) loginBtn.style.display = 'none';
+                            if (logoutBtn) logoutBtn.style.display = 'inline-block';
+                            
+                            // 如果有loadUserData函数，加载用户数据
+                            if (typeof loadUserData === 'function') {
+                                loadUserData();
+                            }
+                            
+                            // 如果有loadRecentActivities函数，加载最近活动
+                            if (typeof loadRecentActivities === 'function') {
+                                loadRecentActivities();
+                            }
+                            
+                            // 如果有updateCountBadges函数，更新徽章
+                            if (typeof updateCountBadges === 'function') {
+                                updateCountBadges();
+                            }
+                            
+                            console.log('已成功更新为登录状态显示');
+                        } else {
+                            // 用户未登录，更新UI为游客状态
+                            const usernameDisplay = document.getElementById('username-display');
+                            const userEmail = document.getElementById('user-email');
+                            const avatar = document.querySelector('.avatar');
+                            const loginBtn = document.querySelector('.btn-primary');
+                            const logoutBtn = document.getElementById('logout-btn');
+                            
+                            // 更新游客信息显示
+                            usernameDisplay.textContent = '游客用户';
+                            userEmail.textContent = '请登录以访问更多功能';
+                            
+                            // 更新头像
+                            if (avatar) {
+                                avatar.textContent = '游';
+                            }
+                            
+                            // 更新按钮显示
+                            if (loginBtn) loginBtn.style.display = 'inline-block';
+                            if (logoutBtn) logoutBtn.style.display = 'none';
+                            
+                            // 隐藏用户元数据显示
+                            const memberSince = document.getElementById('member-since');
+                            const lastLogin = document.getElementById('last-login');
+                            const currentLoginTime = document.getElementById('current-login-time');
+                            
+                            if (memberSince) memberSince.style.display = 'none';
+                            if (lastLogin) lastLogin.style.display = 'none';
+                            if (currentLoginTime) currentLoginTime.style.display = 'none';
+                            
+                            console.log('已更新为游客状态显示');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('检查登录状态时发生严重错误:', error);
+                // 出错时强制设置为未登录状态
+                try {
+                    localStorage.setItem('isLoggedIn', 'false');
+                } catch (e) {
+                    console.error('无法更新localStorage:', e);
+                }
+                
+                // 恢复为游客状态
+                if (document.getElementById('username-display')) {
+                    document.getElementById('username-display').textContent = '游客用户';
+                    document.getElementById('user-email').textContent = '请登录以访问更多功能';
+                    
+                    const avatar = document.querySelector('.avatar');
+                    const loginBtn = document.querySelector('.btn-primary');
+                    const logoutBtn = document.getElementById('logout-btn');
+                    
+                    if (avatar) avatar.textContent = '游';
+                    if (loginBtn) loginBtn.style.display = 'inline-block';
+                    if (logoutBtn) logoutBtn.style.display = 'none';
+                }
+            }
+        }
+        
+        // 退出登录 - 优化版
+        function logoutUser() {
+            if (confirm('确定要退出登录吗？')) {
+                console.log('执行登出操作...');
+                try {
+                    // 清除所有登录相关数据
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('loginToken');
+                    localStorage.setItem('isLoggedIn', 'false'); // 显式设置为未登录
+                    
+                    console.log('已清除所有登录状态数据');
+                    
+                    // 使用checkLoginStatus更新UI，而不是强制刷新页面
+                    checkLoginStatus();
+                    
+                    // 可选：显示登出成功提示
+                    alert('已成功退出登录');
+                } catch (error) {
+                    console.error('退出登录时发生错误:', error);
+                    alert('退出登录失败，请重试');
+                }
+            }
+        }
+        
+        // 监听localStorage变化（用于多标签页间同步）
+        function setupStorageListener() {
+            window.addEventListener('storage', function(event) {
+                if (event.key === 'isLoggedIn' || event.key === 'currentUser') {
+                    console.log('检测到localStorage变化:', event.key, '从', event.oldValue, '变为', event.newValue);
+                    // 延迟执行以确保数据完全写入
+                    setTimeout(checkLoginStatus, 200);
+                }
+            });
+        }
+        
+        // 页面可见性变化时检查登录状态
+        function setupVisibilityListener() {
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    console.log('页面变为可见，检查登录状态...');
+                    checkLoginStatus();
+                }
+            });
+        }
+        
+        // 优化的定时检查（减少不必要的更新）
+        function setupOptimizedInterval() {
+            let lastIsLoggedIn = localStorage.getItem('isLoggedIn');
+            let lastUserData = localStorage.getItem('currentUser');
+            
+            setInterval(function() {
+                const currentIsLoggedIn = localStorage.getItem('isLoggedIn');
+                const currentUserData = localStorage.getItem('currentUser');
+                
+                // 只有当状态实际发生变化时才执行检查
+                if (currentIsLoggedIn !== lastIsLoggedIn || currentUserData !== lastUserData) {
+                    console.log('检测到状态变化，执行登录状态检查...');
+                    checkLoginStatus();
+                    lastIsLoggedIn = currentIsLoggedIn;
+                    lastUserData = currentUserData;
+                }
+            }, 2000); // 2秒检查一次，但只有变化时才执行完整更新
+        }
+        
+        // 立即执行一次检查
+        checkLoginStatus();
+        
+        // DOMContentLoaded时进行初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM已完全加载，初始化登录状态管理...');
+            
+            // 再次检查登录状态
+            checkLoginStatus();
+            
+            // 添加退出按钮点击事件
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutUser();
+                });
+            }
+            
+            // 添加登录按钮点击事件
+            const loginBtn = document.querySelector('.btn-primary');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('点击登录按钮，导航到登录页面...');
+                    window.location.href = 'auth_simple.html';
+                });
+            }
+            
+            // 设置localStorage变化监听
+            setupStorageListener();
+            
+            // 设置页面可见性监听
+            setupVisibilityListener();
+            
+            // 设置优化的定时检查
+            setupOptimizedInterval();
+        });
+    </script>
+</body>
+</html>

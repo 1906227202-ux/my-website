@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<!-- saved from url=(0077)file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="数字文物库 - 探索中国珍贵文物，体验沉浸式文化之旅">
+    <meta name="keywords" content="文物,博物馆,数字展示,三维模型,文化遗产">
+    <meta name="author" content="XX博物馆">
+    <title>数字文物库 - 探索中华文明瑰宝</title>
+    <!-- 优化CDN加载性能 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <!-- Three.js核心库 - 使用官方CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <!-- OBJLoader用于加载OBJ模型 - 异步加载提高初始加载速度 -->
+    <script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/OBJLoader.js"></script>
+    <!-- FBXLoader用于加载FBX模型 - 异步加载提高初始加载速度 -->
+    <script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/FBXLoader.js"></script>
+    <!-- GLTFLoader用于加载GLB/GLTF模型 - 异步加载提高初始加载速度 -->
+    <script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+    <style>
+        /* 全局样式 - 优化颜色方案 */
+        :root {
+            /* 主色调：调整为更富有活力的朱砂红，增强视觉冲击力 */
+            --primary-color: #9a2827;
+            --primary-light: #c34b4a;
+            --primary-dark: #7a1c1b;
+            --primary-transparent: rgba(154, 40, 39, 0.1);
+            
+            /* 辅助色：优化青花瓷蓝，增加过渡色 */
+            --secondary-color: #1d5386;
+            --secondary-light: #3a7ab6;
+            --secondary-dark: #0f3356;
+            --secondary-transparent: rgba(29, 83, 134, 0.1);
+            
+            /* 强调色：更接近真实青铜器质感的色调 */
+            --accent-color: #c6904a;
+            --accent-light: #d6a56a;
+            --accent-dark: #a6702a;
+            --accent-transparent: rgba(198, 144, 74, 0.1);
+            
+            /* 中性色：优化对比度，增强可读性 */
+            --light-color: #f9f6f1; /* 更纯净的宣纸色 */
+            --medium-color: #e8e1d6; /* 浅米色，用于分隔区域 */
+            --dark-color: #241e1e; /* 更深的文字颜色，提高可读性 */
+            --text-color: #332e2e; /* 主要文字颜色 */
+            --text-secondary: #555050; /* 次要文字颜色，增加对比度 */
+            
+            /* 功能色 */
+            --success-color: #3e7b56; /* 绿色，象征成功 */
+            --warning-color: #c77c39; /* 橙色，象征警告 */
+            --error-color: #a83232; /* 红色，象征错误 */
+            
+            /* 阴影和边框 - 优化版本 */
+            --shadow-color: rgba(0, 0, 0, 0.1); /* 优化阴影 */
+            --border-radius: 16px; /* 略微圆润的边角 */
+            --transition: all 0.3s ease; /* 简化过渡效果 */
+            --box-shadow: 0 4px 12px var(--shadow-color);
+            --box-shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.12); /* 优化悬停阴影 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-color);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* 导航栏 - 增强视觉效果和交互体验 */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+            padding: 0 1rem;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        header.scrolled {
+            padding: 0.5rem 0;
+            box-shadow: var(--box-shadow-hover);
+            background: rgba(255, 255, 255, 0.995);
+            backdrop-filter: blur(15px);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            margin-left: -20px; /* 向左移动logo多一些 */
+        }
+
+        header.scrolled .logo {
+            font-size: 1.6rem;
+        }
+
+        .logo::before {
+            content: "⦿";
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            margin-right: -100px; /* 向右移动导航菜单 */
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            position: relative;
+            padding: 0.5rem 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-icon {
+            width: 26px;
+            height: 26px;
+            vertical-align: middle;
+            margin-right: 5px;
+            object-fit: contain;
+        }
+
+        /* 移动端菜单按钮 */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        /* 主视觉区 - 增强深度和层次感 */
+        .hero {
+            height: 90vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('img/后母戊鼎（北京）.jpg') center/cover;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: 0; /* 移除之前的margin-top */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(154, 40, 39, 0.3), rgba(29, 83, 134, 0.3));
+            z-index: 1;
+            animation: subtleMove 20s infinite alternate ease-in-out;
+        }
+        
+        /* 移除复杂的SVG背景图案以提高性能 */
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6); /* 简化文本阴影 */
+            color: white;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.98;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+            font-weight: 300;
+        }
+
+        .hero-cta {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 1.2rem 2.8rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(154, 40, 39, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .hero-cta:hover {
+            background: var(--primary-dark);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(154, 40, 39, 0.5);
+        }
+        
+        .hero-cta:hover::before {
+            left: 100%;
+        }
+
+        /* 搜索与筛选 - 优化交互体验 */
+        .search-filter {
+            padding: 4.5rem 2rem;
+            background: white;
+            position: relative;
+            z-index: 3;
+            box-shadow: 0 -8px 20px var(--shadow-color);
+            border-radius: 30px 30px 0 0;
+            margin-top: -80px;
+        }
+
+        .search-box {
+            max-width: 800px;
+            margin: 0 auto 2.5rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.3rem 4rem 1.3rem 1.8rem;
+            font-size: 1.25rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 40px;
+            background: white;
+            transition: var(--transition);
+            outline: none;
+            font-weight: 400;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(154, 40, 39, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus + .search-icon {
+            color: var(--primary-color);
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.9rem 1.8rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            color: var(--text-color);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(154, 40, 39, 0.3);
+        }
+
+        /* 文物展示区 - 增强视觉效果和交互 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2.5rem;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .artifact-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--border-radius);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: var(--box-shadow);
+            background: white;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .artifact-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .artifact-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 220px;
+        }
+
+        .artifact-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .artifact-card:hover .artifact-image {
+            transform: scale(1.08);
+        }
+
+        .artifact-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .artifact-card:hover .artifact-overlay {
+            opacity: 1;
+        }
+
+        .artifact-location {
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transform: translateY(20px);
+            transition: transform 0.3s ease 0.1s;
+        }
+
+        .artifact-card:hover .artifact-location {
+            transform: translateY(0);
+        }
+
+        .artifact-info {
+            padding: 1.5rem;
+            background: white;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .artifact-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            font-size: 1.45rem;
+            font-weight: 700;
+            transition: color 0.3s ease;
+            line-height: 1.3;
+        }
+
+        .artifact-card:hover .artifact-info h3 {
+            color: var(--secondary-color);
+            transform: translateX(5px);
+        }
+
+        .artifact-info p {
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            flex-grow: 1;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .view-details {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            align-self: flex-start;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(198, 144, 74, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .view-details::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .view-details:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(198, 144, 74, 0.4);
+        }
+        
+        .view-details:hover::before {
+            left: 100%;
+        }
+
+        /* 三维模型展示 - 增强视觉效果 */
+        .model-section {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, var(--light-color), #fff);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 550px;
+            margin: 2rem auto;
+            position: relative;
+            background: #ffffff;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        /* 移除伪元素效果 */
+
+        #threeJsScene {
+            width: 100%;
+            height: 100%;
+        }
+
+        .model-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 0.8rem 1.3rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .model-selector {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 0.8rem 1.3rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+            outline: none;
+        }
+        
+        .model-selector:hover,
+        .model-selector:focus {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .model-selector option {
+            background: #241e1e;
+            color: white;
+            border: none;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            position: relative;
+            display: inline-block;
+            animation: subtlePulse 3s infinite alternate;
+            letter-spacing: -0.02em;
+            font-weight: 800;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 4px;
+            animation: lineGrow 2s infinite alternate;
+            box-shadow: 0 2px 6px rgba(198, 144, 74, 0.3);
+        }
+
+        .section-title p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 页脚 - 添加完整的页脚部分 */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-column h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+            font-weight: 700;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent-light);
+            border-radius: 3px;
+        }
+
+        .footer-column p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-left: 15px;
+            display: inline-block;
+        }
+        
+        .footer-links a::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: translateX(-5px);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            padding-left: 20px;
+        }
+        
+        .footer-links a:hover::before {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 响应式设计 - 优化移动端体验 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                align-items: center;
+                padding: 2rem 0;
+                box-shadow: 0 4px 12px var(--shadow-color);
+                animation: slideDown 0.3s ease;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero {
+                height: 75vh;
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .search-input {
+                padding: 1rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+                padding: 3rem 1.5rem;
+            }
+
+            .model-container {
+                height: 400px;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                height: 70vh;
+            }
+
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+
+            .search-filter {
+                padding: 3rem 1rem;
+            }
+
+            .filter-buttons {
+                gap: 0.8rem;
+            }
+
+            .filter-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .artifact-card {
+                max-width: 100%;
+            }
+
+            .model-section {
+                padding: 3rem 1rem;
+            }
+
+            .model-container {
+                height: 300px;
+            }
+        }
+
+        /* 动画效果 - 增强交互体验 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes subtleMove {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                transform: translate(10px, 10px) scale(1.02);
+            }
+        }
+
+        @keyframes subtlePulse {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes lineGrow {
+            0% {
+                width: 40px;
+            }
+            100% {
+                width: 80px;
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 加载状态 - 增强用户体验 */
+        .loading {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            100% {
+                left: 100%;
+            }
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+    </style>
+    <script>
+        // 搜索和分类功能实现
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.querySelector('.search-input');
+            const artifactCards = document.querySelectorAll('.artifact-card');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            // 搜索功能
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                artifactCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    const description = card.querySelector('p').textContent.toLowerCase();
+                    
+                    // 如果标题或描述包含搜索词，则显示卡片，否则隐藏
+                    if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+            
+            // 搜索图标点击事件
+            const searchIcon = document.querySelector('.search-icon');
+            searchIcon.addEventListener('click', function() {
+                // 触发搜索输入框的输入事件
+                const inputEvent = new Event('input', { bubbles: true });
+                searchInput.dispatchEvent(inputEvent);
+            });
+            
+            // 回车键触发搜索
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const inputEvent = new Event('input', { bubbles: true });
+                    searchInput.dispatchEvent(inputEvent);
+                }
+            });
+            
+            // 分类点击功能
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有按钮的active类
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // 为当前点击的按钮添加active类
+                    this.classList.add('active');
+                    
+                    const selectedCategory = this.getAttribute('data-category');
+                    
+                    // 筛选文物卡片
+                    artifactCards.forEach(card => {
+                        const cardCategory = card.getAttribute('data-category');
+                        
+                        // 如果选择的是'全部'，或者卡片的类别与选择的类别匹配，则显示卡片
+                        if (selectedCategory === 'all' || cardCategory === selectedCategory) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                    
+                    // 清空搜索框
+                    searchInput.value = '';
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <header id="navbar" class="scrolled">
+        <nav>
+            <div class="logo">数字文物库</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.shou.html"><img src="文物图/图标/首页.png" alt="首页" class="nav-icon">首页</a></li>
+        <li><a href="./导览.html.html"><img src="文物图/图标/导览.png" alt="导览" class="nav-icon">导览</a></li>
+        <li><a href="#research"><img src="文物图/图标/藏品.png" alt="藏品" class="nav-icon">藏品</a></li>
+        <li><a href="#3d-view"><img src="文物图/图标/游戏.png" alt="游戏" class="nav-icon">游戏</a></li>
+        <li><a href="my_account.html"><img src="文物图/图标/我的.png" alt="我的" class="nav-icon">我的</a></li>
+            </ul>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>数字赋能 文化永续</h1>
+            <p>探索百万件珍贵文物，体验沉浸式文化之旅</p>
+            <a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html#collection" class="hero-cta">开始探索</a>
+        </div>
+    </section>
+
+    <section class="search-filter">
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="搜索文物名称、年代、类别...">
+            <div class="search-icon">🔍</div>
+        </div>
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-category="all">全部</button>
+            <button class="filter-btn" data-category="ceramics">陶瓷</button>
+            <button class="filter-btn" data-category="calligraphy">书画</button>
+            <button class="filter-btn" data-category="bronze">青铜器</button>
+            <button class="filter-btn" data-category="gold">金银器</button>
+            <button class="filter-btn" data-category="jade">玉石器</button>
+        </div>
+    </section>
+
+    <section class="gallery-grid fade-in visible" id="collection">
+        <!-- 文物卡片组 - 利用现有的图片资源 -->
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/后母戊鼎（北京）.jpg" alt="后母戊鼎" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">北京博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>后母戊鼎</h3>
+                <p>商代晚期青铜礼器，通高133厘米，口长110厘米，重达832.84公斤，是中国现存最大的青铜礼器。</p>
+                <a href="DW/index-后母戊鼎.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        
+
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/马踏飞燕（甘肃）.jpg" alt="马踏飞燕" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">甘肃省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>马踏飞燕</h3>
+                <p>东汉青铜器，高34.5厘米，长45厘米，展现了骏马奔驰、蹄踏飞燕的灵动姿态，是中国青铜ART的杰作。</p>
+                <a href="DW/index-马踏飞燕.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/越王勾践剑（湖北）.jpg" alt="越王勾践剑" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">湖北省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>越王勾践剑</h3>
+                <p>春秋晚期青铜器，长55.7厘米，宽4.6厘米，剑身镀有铬盐化合物，千年不锈，纹饰精美。</p>
+                <a href="DW/index-越王勾践剑.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/良渚玉琮王（浙江）.jpg" alt="良渚玉琮王" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">浙江省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>良渚玉琮王</h3>
+                <p>新石器时代良渚文化玉器，高8.8厘米，射径17.1-17.6厘米，纹饰精美，是良渚玉器的代表作品。</p>
+                <a href="DW/index-良渚玉琮王.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/唐代石刻胡旋舞墓门（宁夏）.jpg" alt="唐代石刻胡旋舞墓门" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">宁夏博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>胡旋舞石刻墓门</h3>
+                <p>唐代石刻艺术品，展现了西域胡旋舞的生动场景，反映了唐代中外文化交流的繁荣。</p>
+                <a href="DW/index-唐代石刻胡旋舞墓门.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <!-- 新增文物卡片 -->
+        <div class="artifact-card" data-category="calligraphy">
+            <div class="artifact-image-container">
+                <img src="文物图/img/东平汉墓壁画《车马出行图》（山东）.jpg" alt="车马出行图" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">山东博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>车马出行图壁画</h3>
+                <p>东汉时期壁画艺术杰作，描绘了汉代贵族车马出行的盛大场景，线条流畅，色彩鲜艳，是研究汉代社会生活的重要资料。</p>
+                <a href="DW/index-东平汉墓壁画《车马出行图》.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="pottery">
+            <div class="artifact-image-container">
+                <img src="文物图/img/东汉说唱俑（重庆）.jpg" alt="东汉说唱俑" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">重庆中国三峡博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>东汉说唱俑</h3>
+                <p>东汉时期陶俑艺术珍品，表现了一位正在说唱表演的艺人形象，造型生动，表情夸张，展现了汉代民间艺术的繁荣。</p>
+                <a href="DW/index-东汉说唱俑.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/东汉铜车马（贵州）.jpg" alt="东汉铜车马" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">贵州省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>东汉铜车马</h3>
+                <p>东汉时期青铜车马模型，工艺精湛，细节丰富，是研究汉代车马制度和青铜铸造工艺的重要实物资料。</p>
+                <a href="DW/index-东汉铜车马.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/东汉错银铜牛灯（江苏）.jpg" alt="东汉错银铜牛灯" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">南京博物院</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>错银铜牛灯</h3>
+                <p>东汉时期玻璃器，牛形灯座，通体错银装饰，设计精巧，具有环保功能，是汉代玻璃器中的珍品。</p>
+                <a href="DW/index-东汉错银铜牛灯.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="ceramics">
+            <div class="artifact-image-container">
+                <img src="文物图/img/元代青花釉里红瓷仓（江西）.jpg" alt="元代青花釉里红瓷仓" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">江西省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>青花釉里红瓷仓</h3>
+                <p>元代瓷器艺术珍品，集青花和釉里红两种工艺于一体，造型独特，装饰精美，是元代制瓷工艺的巅峰之作。</p>
+                <a href="DW/index-元代青花釉里红瓷仓.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="gold">
+            <div class="artifact-image-container">
+                <img src="文物图/img/匈奴鹰顶金冠饰（内蒙古）.jpg" alt="匈奴鹰顶金冠饰" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">内蒙古博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>鹰顶金冠饰</h3>
+                <p>战国时期匈奴贵族冠饰，纯金打造，以鹰为主体装饰，工艺精湛，代表了北方游牧民族的艺术特色和文化内涵。</p>
+                <a href="DW/index-匈奴鹰顶金冠饰.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="pottery">
+            <div class="artifact-image-container">
+                <img src="文物图/img/双体陶罐（西藏）.jpg" alt="双体陶罐" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">西藏博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>双体陶罐</h3>
+                <p>新石器时代西藏地区陶器，造型独特，两罐相连，表面饰有精美图案，反映了西藏早期文明的特色。</p>
+                <a href="DW/index-双体陶罐.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="ceramics">
+            <div class="artifact-image-container">
+                <img src="文物图/img/唐三彩骆驼载乐俑（陕西）.jpg" alt="唐三彩骆驼载乐俑" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">陕西历史博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>唐三彩骆驼载乐俑</h3>
+                <p>唐代三彩陶器珍品，骆驼背上载有一组演奏乐器的艺人，色彩艳丽，造型生动，反映了唐代丝绸之路的繁荣。</p>
+                <a href="DW/index-唐三彩骆驼载乐俑.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        
+
+        <div class="artifact-card" data-category="wooden">
+            <div class="artifact-image-container">
+                <img src="文物图/img/宋代木雕妈祖像（福建）.jpg" alt="宋代木雕妈祖像" class="artifact-image">
+            </div>
+            <div class="artifact-info">
+                <h3>宋代木雕妈祖像</h3>
+                <p>宋代木雕艺术珍品，造型端庄，工艺精湛，是福建地区妈祖信仰文化的重要实物资料。</p>
+                <a href="DW/index-宋代木雕妈祖像.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <!-- PNG文件夹中的文物图片 -->
+        <div class="artifact-card">
+            <div class="artifact-image-container">
+                <img src="文物图/img/三星堆青铜纵目面具（四川） (2).jpg" alt="三星堆青铜纵目面具" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">四川三星堆博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>三星堆青铜纵目面具</h3>
+                <p>三星堆文化代表器物，高66厘米，宽138厘米，眼球突出，造型奇特，展现古蜀文明的神秘色彩。</p>
+                <a href="index-三星堆青铜纵目面具.html" class="view-details">查看详情</a>
+            </div>
+        </div>                 
+        
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/大克鼎（上海）.jpg" alt="大克鼎" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">上海博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>大克鼎</h3>
+                <p>西周晚期青铜礼器，高93.1厘米，纹饰精美，内壁铸有长篇铭文，是研究西周历史的重要资料。</p>
+                <a href="DW/index-大克鼎.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        
+        
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/春秋铸客大鼎（安徽）.jpg" alt="春秋铸客大鼎" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">安徽博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>铸客大鼎</h3>
+                <p>春秋晚期青铜礼器，高113厘米，口径87厘米，重达400公斤，是楚国青铜器的代表作品，显示了楚国的Bronze铸造实力。</p>
+                <a href="DW/index-春秋铸客大鼎.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/晋侯鸟尊（山西）.jpg" alt="晋侯鸟尊" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">山西博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>晋侯鸟尊</h3>
+                <p>西周时期晋国青铜器，造型为凤鸟形，构思巧妙，工艺精湛，是中国古代青铜艺术的珍品。</p>
+                <a href="DW/index-晋侯鸟尊.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="pottery">
+            <div class="artifact-image-container">
+                <img src="文物图/img/李郑屋汉墓陶器（香港）.jpg" alt="李郑屋汉墓陶器" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">香港历史博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>李郑屋汉墓陶器</h3>
+                <p>汉代陶器珍品，出土于香港李郑屋汉墓，包括陶鼎、陶壶等器物，证明了汉代时期香港地区与中原文化的紧密联系。</p>
+                <a href="DW/index-李郑屋汉墓陶器.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="textile">
+            <div class="artifact-image-container">
+                <img src="文物图/img/汉代五星出东方利中国锦护臂（新疆）.jpg" alt="汉代五星出东方利中国锦护臂" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">新疆维吾尔自治区博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>五星出东方利中国锦护臂</h3>
+                <p>汉代织锦珍品，采用平纹经锦工艺，色彩艳丽，纹样精美，织有"五星出东方利中国"文字，是丝绸之路文化交流的重要见证。</p>
+                <a href="DW/index-汉代五星出东方利中国锦护臂.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="calligraphy">
+            <div class="artifact-image-container">
+                <img src="文物图/img/清代《台湾舆图》（台湾）.jpg" alt="清代《台湾舆图》" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">台北故宫博物院</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>清代台湾舆图</h3>
+                <p>清代绘制的台湾地图，详细记录了台湾岛的地理地貌、行政区划等信息，是研究清代台湾历史地理的重要资料。</p>
+                <a href="DW/index-清代《台湾舆图》.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+         <div class="artifact-card" data-category="ceramics">
+            <div class="artifact-image-container">
+                <img src="文物图/img/明洪武釉里红缠枝牡丹纹玉壶春瓶.jpg" alt="明洪武釉里红缠枝牡丹纹玉壶春瓶" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">故宫博物院</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>明洪武釉里红缠枝牡丹纹玉壶春瓶</h3>
+                <p>明代洪武年间景德镇窑烧制的瓷器珍品，以其鲜艳的釉里红色调和精湛的缠枝牡丹纹饰著称，展现了明代高超的制瓷工艺。</p>
+                <a href="DW/index-明洪武釉里红缠枝牡丹纹玉壶春瓶.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+        
+
+        <div class="artifact-card" data-category="calligraphy">
+            <div class="artifact-image-container">
+                <img src="文物图/img/渤海贞孝公主墓壁画（吉林）.jpg" alt="渤海贞孝公主墓壁画" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">吉林省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>渤海贞孝公主墓壁画</h3>
+                <p>渤海国时期壁画艺术珍品，描绘了宫廷生活场景，线条流畅，色彩鲜艳，反映了渤海国与中原文化的交流。</p>
+                <a href="DW/index-渤海贞孝公主墓壁画.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="pottery">
+            <div class="artifact-image-container">
+                <img src="文物图/img/舞蹈纹彩陶盆（青海）.jpg" alt="舞蹈纹彩陶盆" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">青海柳湾彩陶博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>舞蹈纹彩陶盆</h3>
+                <p>新石器时代马家窑文化彩陶，内壁绘有舞蹈图案，反映了原始社会的舞蹈艺术和生活场景，是中国彩陶艺术中的珍品。</p>
+                <a href="DW/index-舞蹈纹彩陶盆.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西周兽面纹青铜盉（广东）.jpg" alt="西周兽面纹青铜盉" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">广东省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>西周兽面纹青铜盉</h3>
+                <p>西周时期青铜礼器，造型庄重，纹饰精美，体现了西周青铜礼器的典型特征和高超工艺。</p>
+                <a href="DW/index-西周兽面纹青铜盉.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西周夔纹铜禁（天津）.jpg" alt="西周夔纹铜禁" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">天津博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>西周夔纹铜禁</h3>
+                <p>西周时期青铜礼器，采用失蜡法铸造，纹饰精美，造型独特，是中国古代青铜铸造工艺的杰作。</p>
+                <a href="DW/index-西周夔纹铜禁.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西汉牛虎铜案（云南）.jpg" alt="西汉牛虎铜案" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">云南省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>西汉牛虎铜案</h3>
+                <p>西汉时期滇文化青铜器，造型独特，主体为大牛，尾部有小虎，构思巧妙，工艺精湛，展现了云南古代民族的艺术创造力。</p>
+                <a href="DW/index-西汉牛虎铜案.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西汉羽纹铜凤灯（广西）.jpg" alt="西汉羽纹铜凤灯" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">广西壮族自治区博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>西汉羽纹铜凤灯</h3>
+                <p>西汉时期青铜灯具，造型为凤凰形，设计精巧，具有环保功能，表面饰有精美的羽纹，展现了汉代青铜工艺的高超水平。</p>
+                <a href="DW/index-西汉羽纹铜凤灯.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="jade">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西汉金缕玉衣（河北）.jpg" alt="西汉金缕玉衣" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">河北博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>西汉金缕玉衣</h3>
+                <p>西汉时期丧葬用玉衣，由数千片玉片用金丝编缀而成，工艺精湛，是中国古代玉器工艺的杰作，反映了汉代贵族的丧葬习俗。</p>
+                <a href="DW/index-西汉金缕玉衣.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+       
+
+        <div class="artifact-card" data-category="painting">
+            <div class="artifact-image-container">
+                <img src="文物图/img/西汉马王堆T型帛画（湖南）.jpg" alt="西汉马王堆T型帛画" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">湖南省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>马王堆T型帛画</h3>
+                <p>西汉时期帛画艺术珍品，呈T字形，色彩鲜艳，内容丰富，描绘了天上、人间、地下的景象，是中国古代绘画艺术的重要代表作。</p>
+                <a href="DW/index-西汉马王堆T型帛画.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+
+        <div class="artifact-card" data-category="bone">
+            <div class="artifact-image-container">
+                <img src="文物图/img/贾湖骨笛（河南）.jpg" alt="贾湖骨笛" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">河南博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>贾湖骨笛</h3>
+                <p>新石器时代贾湖文化乐器，用鹤类尺骨制成，是中国最早的乐器之一，已有9000多年历史，证明了中国古代音乐文明的悠久历史。</p>
+                <a href="DW/index-贾湖骨笛.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+        
+        <!-- 继续添加PNG文件夹中的剩余图片 -->
+        <div class="artifact-card" data-category="ceramics">
+            <div class="artifact-image-container">
+                <img src="文物图/img/宋代青白釉花口凤首壶（海南）.jpg" alt="宋代青白釉花口凤首壶" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">海南省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>青白釉花口凤首壶</h3>
+                <p>宋代景德镇窑瓷器，造型优美，釉色青白，工艺精湛，体现了宋代制瓷工艺的高超水平。</p>
+                <a href="DW/index-宋代青白釉花口凤首壶.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+        
+        
+        
+        
+        
+        <div class="artifact-card" data-category="bronze">
+            <div class="artifact-image-container">
+                <img src="文物图/img/金代铜坐龙（黑龙江）.jpg" alt="金代铜坐龙" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">黑龙江省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>金代铜坐龙</h3>
+                <p>金代青铜器，造型为坐姿龙，工艺精湛，姿态威猛，是金源文化的重要象征，代表了女真族的艺术特色。</p>
+                <a href="DW/index-金代铜坐龙.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+        
+        
+        
+        <div class="artifact-card" data-category="glass">
+            <div class="artifact-image-container">
+                <img src="文物图/img/鸭形玻璃注（辽宁）.jpg" alt="鸭形玻璃注" class="artifact-image">
+                <div class="artifact-overlay">
+                    <span class="artifact-location">辽宁省博物馆</span>
+                </div>
+            </div>
+            <div class="artifact-info">
+                <h3>鸭形玻璃注</h3>
+                <p>北燕时期玻璃器，造型为鸭形，工艺精湛，是中国古代玻璃器中的珍品，反映了南北朝时期的中外文化交流。</p>
+                <a href="DW/index-鸭形玻璃注.html" class="view-details">查看详情</a>
+            </div>
+        </div>
+        
+       
+
+        
+
+        
+            
+        
+    </section>
+    
+    <section class="model-section fade-in visible" id="3d-view">
+        <div class="section-title">
+            <h2>三维文物展示</h2>
+            <p>通过先进的三维技术，360°全方位欣赏珍贵文物的每一处细节</p>
+        </div>
+        <div class="model-container">
+            <iframe src="https://www.51jianmo.com/newModel/?code=M000000000002019A5EJR&desc=0&icon=1&type=1&quick=0&opacity=0&full=0&isxcx=0&iconbj=0" width="640" height="480" allowfullscreen style="width: 100%; height: 500px; border: none;"></iframe>
+            <p>西周夔纹铜禁（天津）</p>
+            <!-- 三维文物展示区域 -->
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>关于我们</h3>
+                <p>数字文物库致力于通过现代技术手段，保护、展示和传播中华优秀传统文化，让珍贵文物焕发新的生命力。</p>
+            </div>
+            <div class="footer-column">
+                <h3>快速链接</h3>
+                <ul class="footer-links">
+                    <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html#">首页</a></li>
+                    <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html#collection">导览</a></li>
+                    <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html#research">藏品</a></li>
+                    <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index.%E5%88%86%E7%B1%BB.html#3d-view">游戏</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>联系我们</h3>
+                <p>地址：江苏省南京市溧水区</p>
+                <p>电话：010-XXXXXXXX</p>
+                <p>邮箱：info@digitalmuseum.cn</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 数字文物库 版权所有</p>
+        </div>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 移动端菜单切换
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        mobileMenuBtn.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+            this.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+        });
+
+        // 筛选按钮交互 - 实现真实筛选功能
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const artifactCards = document.querySelectorAll('.artifact-card');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // 移除所有按钮的active类
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            // 给当前按钮添加active类
+            this.classList.add('active');
+            
+            const category = this.getAttribute('data-category');
+            console.log('筛选类别:', category);
+            
+            // 实现筛选功能
+            artifactCards.forEach(card => {
+                // 添加淡出动画
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.95)';
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                
+                setTimeout(() => {
+                    // 根据类别显示或隐藏卡片
+                    if (category === 'all' || card.getAttribute('data-category') === category) {
+                        card.style.display = 'block';
+                        // 添加淡入动画
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'scale(1)';
+                        }, 50);
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }, 300);
+            });
+        });
+    });
+    
+    // 搜索功能实现
+    const searchInput = document.querySelector('.search-input');
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase().trim();
+        
+        // Get the currently active filter category
+        const activeFilterBtn = document.querySelector('.filter-btn.active');
+        const activeCategory = activeFilterBtn ? activeFilterBtn.getAttribute('data-category') : 'all';
+        
+        // Apply fade-out animation to all cards first
+        artifactCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.95)';
+            card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        });
+        
+        // Use a timeout to synchronize with the fade-out animation
+        setTimeout(() => {
+            artifactCards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                // Check both search term and active filter
+                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+                const matchesFilter = activeCategory === 'all' || cardCategory === activeCategory;
+                
+                if (matchesSearch && matchesFilter) {
+                    card.style.display = 'block';
+                    // Apply fade-in animation
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'scale(1)';
+                    }, 50);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }, 300);
+    });
+
+    // 滚动动画增强版
+    const fadeElements = document.querySelectorAll('.fade-in');
+    
+    function checkFade() {
+        fadeElements.forEach(element => {
+            const elementTop = element.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            
+            if (elementTop < windowHeight - 100) {
+                element.classList.add('visible');
+            }
+        });
+    }
+    
+    // 初始检查
+    checkFade();
+    // 滚动时检查
+    window.addEventListener('scroll', checkFade);
+
+    // 三维模型展示增强版
+    // 确保THREE已加载
+    if (typeof THREE === 'undefined') {
+        console.error('THREE.js未加载，请检查引入');
+    }
+    
+    // 添加调试信息
+    console.log('开始初始化三维模型展示...');
+    
+    // 检查加载器是否已加载（通过CDN）
+    if (typeof THREE.OBJLoader === 'undefined') {
+        console.error('OBJLoader未正确加载');
+    } else {
+        console.log('OBJLoader已加载');
+    }
+    
+    if (typeof THREE.FBXLoader === 'undefined') {
+        console.error('FBXLoader未正确加载');
+    } else {
+        console.log('FBXLoader已加载');
+    }
+    
+    if (typeof THREE.GLTFLoader === 'undefined') {
+        console.error('GLTFLoader未正确加载');
+    } else {
+        console.log('GLTFLoader已加载');
+    }
+    
+    const scene = new THREE.Scene();
+    const modelContainer = document.querySelector('.model-container');
+    const containerWidth = modelContainer.offsetWidth;
+    const containerHeight = modelContainer.offsetHeight;
+    const camera = new THREE.PerspectiveCamera(75, containerWidth / containerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ 
+        canvas: document.getElementById('threeJsScene'),
+        antialias: true,
+        alpha: true
+    });
+    
+    renderer.setSize(containerWidth, containerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setClearColor(0x1a1a1a);
+    
+    camera.position.z = 5;
+
+    // 添加环境光
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    
+    // 添加方向光
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(1, 1, 1);
+    scene.add(directionalLight);
+    
+    // 添加补光
+    const fillLight = new THREE.DirectionalLight(0xd4a056, 0.4);
+    fillLight.position.set(-1, 1, -1);
+    scene.add(fillLight);
+
+    // 加载三维文物模型
+    let model;
+    // 直接初始化加载器 - 由于已通过CDN引入，无需复杂的动态加载
+    const loader = new THREE.OBJLoader();
+    let fbxLoader = null;
+    let gltfLoader = null;
+    
+    // 立即初始化FBXLoader
+    try {
+        if (typeof THREE.FBXLoader !== 'undefined') {
+            fbxLoader = new THREE.FBXLoader();
+            console.log('FBXLoader初始化成功');
+        } else {
+            console.error('FBXLoader未正确加载，请检查CDN链接');
+        }
+    } catch (e) {
+        console.error('FBXLoader初始化失败:', e);
+    }
+    
+    // 立即初始化GLTFLoader
+    try {
+        if (typeof THREE.GLTFLoader !== 'undefined') {
+            gltfLoader = new THREE.GLTFLoader();
+            console.log('GLTFLoader初始化成功');
+        } else {
+            console.error('GLTFLoader未正确加载，请检查CDN链接');
+        }
+    } catch (e) {
+        console.error('GLTFLoader初始化失败:', e);
+    }
+    // 无需延迟初始化，已在页面加载时直接初始化完成
+    
+    // 模型配置信息
+    const modelConfigs = {
+        'default': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764491744584&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '后母戊鼎（北京）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764502984934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '晋侯鸟尊（山西）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764503584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '匈奴鹰顶金冠饰（内蒙古）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764498184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '鸭形玻璃注（辽宁）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764504184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '东汉错银铜牛灯（江苏）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764504784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '元代青花釉里红瓷仓（江西）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764497584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '越王勾践剑（湖北）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764501784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '三星堆青铜纵目面具（四川）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764505384934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西汉牛虎铜案（云南）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764499984934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '唐三彩骆驼载乐俑（陕西）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764498784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '马踏飞燕（甘肃）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764505984934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '唐代石刻胡旋舞墓门（宁夏）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764506584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西周夔纹铜禁（天津）': {
+            type: 'iframe',
+            iframeSrc: 'https://www.51jianmo.com/newModel/?code=M000000000002019A5EJR&desc=0&icon=1&type=1&quick=0&opacity=0&full=0&isxcx=0&iconbj=0'
+        },
+        '金代铜坐龙（黑龙江）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764502384934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西周兽面纹青铜盉（广东）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764499384934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西汉金缕玉衣（河北）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764501184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '良渚玉琮王（浙江）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764507184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '贾湖骨笛（河南）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764507784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西汉马王堆T型帛画（湖南）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764508384934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '汉代"五星出东方利中国"锦护臂（新疆）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764508984934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '宋代木雕妈祖像（福建）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764509584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '大克鼎（上海）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764510184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '东汉说唱俑（重庆）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-664e1b0751-1764507286220&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0&sun=eyJlbmFibGVkIjp0cnVlLCJjYXN0U2hhZG93IjpmYWxzZSwiaW50ZW5zaXR5IjowLCJjb2xvciI6MTY3NzcyMTUsImVsZXZhdGlvbiI6MS4zMywiYXppbXV0aCI6MC43NSwicmFkaXVzIjowLCJpbmRpcmVjdExpZ2h0SW50ZW5zaXR5IjoyLjUsInNoYWRvd2NhdGNoZXIiOmZhbHNlfQ==&camera=eyJlbmFibGVkIjp0cnVlLCJtaW5EaXN0YW5jZSI6MS4zNDA4MDYxNzkxNDg3MDkxLCJtYXhEaXN0YW5jZSI6MTM0MDguMDYxNzkxNDg3MDksIm1pblpvb20iOjAuMDEsIm1heFpvb20iOjEuNzk3NjkzMTM0ODYyMzE1N2UrMzA4LCJtaW5Qb2xhckFuZ2xlIjowLCJtYXhQb2xhckFuZ2xlIjozLjE0MTU5MjY1MzU4OTc5MywibWluQXppbXV0aEFuZ2xlIjotMS43OTc2OTMxMzQ4NjIzMTU3ZSszMDgsIm1heEF6aW11dGhBbmdsZSI6MS43OTc2OTMxMzQ4NjIzMTU3ZSszMDgsInNtb290aFRpbWUiOjAuMjUsImRyYWdnaW5nU21vb3RoVGltZSI6MC4xMjUsImRvbGx5U3BlZWQiOjEsInRydWNrU3BlZWQiOjIsImRvbGx5VG9DdXJzb3IiOmZhbHNlLCJ2ZXJ0aWNhbERyYWdUb0ZvcndhcmQiOmZhbHNlLCJ0YXJnZXQiOlswLDAsMF0sInBvc2l0aW9uIjpbMTY5LjA1MDMxNTcwOTY4MTEsMTY5LjA1MDMxNTcwOTY4MTA2LC0xNjkuMDUwMzE1NzA5NjgxMDZdLCJ6b29tIjoxLCJmb2NhbE9mZnNldCI6WzAsMCwwXSwidGFyZ2V0MCI6WzAsMCwwXSwicG9zaXRpb24wIjpbMSwxLDFdLCJ6b29tMCI6MSwiZm9jYWxPZmZzZXQwIjpbMCwwLDBdLCJjYW1lcmFVcCI6WzAsMSwwXX0='
+        },
+        '舞蹈纹彩陶盆（青海）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764510784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '双体陶罐（西藏）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764511384934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '李郑屋汉墓陶器（香港）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764511984934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '明洪武釉里红缠枝牡丹纹玉壶春瓶（澳门）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764512584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '春秋铸客大鼎（安徽）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764509511330&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '西汉羽纹铜凤灯（广西）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764500584934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '宋代青白釉花口凤首壶（海南）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764513184934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        },
+        '东汉铜车马（贵州）': {
+            type: 'iframe',
+            iframeSrc: 'https://3dconvert.nsdt.cloud/conv/share?uid=frame-133030cf87-1764513784934&hideTitle=1&hideFooter=1&hideOperator=1&hideInfo=1&transparent=0'
+        }
+    };
+    
+    // 模型缓存系统
+    const cachedModels = {};
+    
+    // 保存原始iframe的引用
+    let originalIframeSrc = '';
+    
+    // 加载模型函数
+    function loadModel(modelName) {
+        console.log('加载模型:', modelName);
+        // 检查是否需要处理iframe类型的模型
+        const config = modelConfigs[modelName] || modelConfigs['default'];
+        
+        if (!config) {
+            console.error('未找到模型配置:', modelName);
+            return;
+        }
+        
+        console.log('模型配置:', config);
+        
+        // 获取模型容器和iframe
+        const modelContainer = document.querySelector('.model-container');
+        const currentIframe = document.querySelector('.model-container iframe');
+        
+        if (!currentIframe) {
+            console.error('未找到模型容器中的iframe');
+            return;
+        }
+        
+        if (config.type === 'iframe') {
+            // 如果是iframe类型，保存原始iframe的src（如果还没有保存）
+            if (!originalIframeSrc) {
+                originalIframeSrc = currentIframe.src;
+            }
+            
+            // 强制更新iframe的src，添加时间戳以避免缓存问题
+            const timestamp = new Date().getTime();
+            const srcWithTimestamp = config.iframeSrc + (config.iframeSrc.includes('?') ? '&' : '?') + 't=' + timestamp;
+            console.log('更新iframe src:', srcWithTimestamp);
+            
+            // 使用更彻底的方式重新加载iframe，先移除再重新创建
+            const modelContainer = document.querySelector('.model-container');
+            
+            // 移除旧的iframe
+            if (currentIframe && modelContainer.contains(currentIframe)) {
+                modelContainer.removeChild(currentIframe);
+            }
+            
+            // 创建新的iframe元素
+            const newIframe = document.createElement('iframe');
+            newIframe.src = srcWithTimestamp;
+            newIframe.width = '600';
+            newIframe.height = '400';
+            newIframe.frameBorder = '0';
+            newIframe.style.width = '100%';
+            newIframe.style.height = '500px';
+            
+            // 添加到模型容器
+            modelContainer.appendChild(newIframe);
+            
+            // 移除加载指示器
+            if (document.getElementById('loadingIndicator')) {
+                modelContainer.removeChild(document.getElementById('loadingIndicator'));
+            }
+            
+            return; // 结束函数执行
+        } else if (originalIframeSrc) {
+            // 如果不是iframe类型但之前保存了原始iframe，恢复它
+            currentIframe.src = originalIframeSrc;
+        }
+        
+        // 原有模型加载逻辑继续
+        // 检查缓存
+        if (cachedModels[modelName]) {
+            if (model) {
+                scene.remove(model);
+            }
+            model = cachedModels[modelName].model;
+            scene.add(model);
+            // 恢复相机位置
+            if (cachedModels[modelName].cameraZ) {
+                camera.position.z = cachedModels[modelName].cameraZ;
+            }
+            // 移除加载指示器
+            if (document.getElementById('loadingIndicator')) {
+                modelContainer.removeChild(document.getElementById('loadingIndicator'));
+            }
+            return;
+        }
+        
+        const config = modelConfigs[modelName] || modelConfigs['default'];
+        
+        // 移除当前模型
+        if (model) {
+            scene.remove(model);
+            if (model.geometry) {
+                model.geometry.dispose();
+            }
+            if (model.material) {
+                if (Array.isArray(model.material)) {
+                    model.material.forEach(material => material.dispose());
+                } else {
+                    model.material.dispose();
+                }
+            }
+            // 处理FBX模型可能的特殊资源
+            if (model.animations) {
+                model.animations = [];
+            }
+            model = null;
+        }
+        
+        // 显示加载状态 - 改进版
+        const loadingIndicator = document.createElement('div');
+        loadingIndicator.id = 'loadingIndicator';
+        loadingIndicator.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            font-family: Arial, sans-serif;
+        `;
+        
+        const loadingText = document.createElement('div');
+        loadingText.textContent = '正在加载三维文物模型...';
+        loadingText.style.fontSize = '18px';
+        loadingText.style.marginBottom = '20px';
+        
+        const progressBar = document.createElement('div');
+        progressBar.style.cssText = `
+            width: 200px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        `;
+        
+        const progressFill = document.createElement('div');
+        progressFill.id = 'progressFill';
+        progressFill.style.cssText = `
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        `;
+        
+        progressBar.appendChild(progressFill);
+        loadingIndicator.appendChild(loadingText);
+        loadingIndicator.appendChild(progressBar);
+        
+        // 确保加载指示器在模型容器内
+        modelContainer.appendChild(loadingIndicator);
+        
+        // 根据模型类型选择加载器
+        let loaderToUse = loader;
+        let isFbxModel = config.type === 'fbx' && fbxLoader;
+        let isGlbModel = config.type === 'glb' && gltfLoader;
+        
+        if (isGlbModel) {
+            loaderToUse = gltfLoader;
+            loadingText.textContent = '正在加载GLB三维模型...';
+        } else if (config.type === 'glb') {
+            // GLTFLoader不可用
+            loadingText.textContent = 'GLTFLoader不可用，尝试备用方案...';
+            
+            // 显示GLTFLoader不可用的错误信息
+            setTimeout(() => {
+                if (document.getElementById('loadingIndicator')) {
+                    modelContainer.removeChild(document.getElementById('loadingIndicator'));
+                }
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.style.cssText = `
+                    position: absolute;
+                    bottom: 100px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 0, 0, 0.8);
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    z-index: 1001;
+                    font-size: 14px;
+                    text-align: center;
+                    max-width: 80%;
+                `;
+                errorMessage.textContent = 'GLTFLoader不可用，请检查网络连接或THREE.js版本兼容性';
+                modelContainer.appendChild(errorMessage);
+                
+                // 5秒后移除错误提示
+                setTimeout(() => {
+                    if (modelContainer.contains(errorMessage)) {
+                        modelContainer.removeChild(errorMessage);
+                    }
+                }, 5000);
+                
+                // 显示备用模型
+                const geometry = new THREE.TorusKnotGeometry(1.2, 0.4, 128, 16);
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: 0xd4a056, // 青铜器色调
+                    shininess: 40,
+                    specular: 0xffffff,
+                    emissive: 0x2a1a0a,
+                    emissiveIntensity: 0.1
+                });
+                model = new THREE.Mesh(geometry, material);
+                scene.add(model);
+            }, 1000);
+            
+            return; // 终止当前加载尝试
+        } else if (isFbxModel) {
+            loaderToUse = fbxLoader;
+            console.log('使用FBXLoader加载模型:', config.path);
+            loadingText.textContent = '正在加载FBX三维模型...';
+        } else if (config.type === 'fbx') {
+            console.warn('FBX模型需要FBXLoader支持，FBXLoader不可用');
+            loadingText.textContent = 'FBXLoader不可用，尝试备用方案...';
+            
+            // 显示FBXLoader不可用的错误信息
+            setTimeout(() => {
+                if (document.getElementById('loadingIndicator')) {
+                    modelContainer.removeChild(document.getElementById('loadingIndicator'));
+                }
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.style.cssText = `
+                    position: absolute;
+                    bottom: 100px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 0, 0, 0.8);
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    z-index: 1001;
+                    font-size: 14px;
+                    text-align: center;
+                    max-width: 80%;
+                `;
+                errorMessage.textContent = 'FBXLoader不可用，请检查网络连接或THREE.js版本兼容性';
+                modelContainer.appendChild(errorMessage);
+                
+                // 5秒后移除错误提示
+                setTimeout(() => {
+                    if (modelContainer.contains(errorMessage)) {
+                        modelContainer.removeChild(errorMessage);
+                    }
+                }, 5000);
+                
+                // 显示备用模型
+                const geometry = new THREE.TorusKnotGeometry(1.2, 0.4, 128, 16);
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: 0xd4a056, // 青铜器色调
+                    shininess: 40,
+                    specular: 0xffffff,
+                    emissive: 0x2a1a0a,
+                    emissiveIntensity: 0.1
+                });
+                model = new THREE.Mesh(geometry, material);
+                scene.add(model);
+            }, 1000);
+            
+            return; // 终止当前加载尝试
+        } else {
+            // 已移除console.log以提高性能
+        }
+        
+        // 加载新模型 - 懒加载优化版
+        loaderToUse.load(
+            // 模型路径
+            config.path,
+            // 加载成功回调
+            function (object) {
+                // 模型文件加载成功
+                const defaultScale = config.scale || 1.0;
+                object.scale.set(defaultScale, defaultScale, defaultScale);
+                
+                // 设置材质
+                object.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.material = new THREE.MeshPhongMaterial({
+                            color: config.color,
+                            shininess: 40,
+                            specular: 0xffffff,
+                            emissive: 0x2a1a0a,
+                            emissiveIntensity: 0.1,
+                            side: THREE.DoubleSide
+                        });
+                        
+                        // 确保几何体有法线用于正确的光照
+                        if (child.geometry && !child.geometry.attributes.normal) {
+                            child.geometry.computeVertexNormals();
+                        }
+                    }
+                });
+                
+                // 设置模型大小和位置
+                object.scale.set(config.scale, config.scale, config.scale);
+                object.position.set(config.position.x, config.position.y, config.position.z);
+                object.rotation.x = config.rotation.x;
+                object.rotation.y = config.rotation.y;
+                object.rotation.z = config.rotation.z;
+                
+                // GLTFLoader返回的是包含scene的对象
+                if (isGlbModel) {
+                    model = object.scene || object;
+                    
+                    // 设置模型缩放 - GLB模型通常需要调整缩放
+                    const scaleFactor = config.scale || 1.0;
+                    model.scale.set(scaleFactor, scaleFactor, scaleFactor);
+                    
+                    // 确保模型在正确位置
+                    model.position.set(0, 0, 0);
+                    
+                    // 重置模型旋转
+                    model.rotation.set(0, 0, 0);
+                    
+                    // 计算模型的包围盒以确保相机可以正确看到模型
+                    const box = new THREE.Box3().setFromObject(model);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+                    
+                    // 计算适合的相机距离
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const fov = camera.fov * (Math.PI / 180);
+                    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.5; // 增加一些边距
+                    cameraZ = Math.max(cameraZ, 3); // 确保最小距离
+                    
+                    // 调整相机位置
+                    camera.position.z = cameraZ;
+                    
+                    // 缓存模型信息
+                    cachedModels[modelName] = {
+                        model: model,
+                        cameraZ: cameraZ
+                    };
+                } else {
+                    model = object;
+                    // 缓存模型信息
+                    cachedModels[modelName] = {
+                        model: model
+                    };
+                }
+                scene.add(model);
+                needsRender = true; // 仅标记需要渲染，让动画循环统一处理
+                
+                // 移除加载指示器
+                if (document.getElementById('loadingIndicator')) {
+                    modelContainer.removeChild(document.getElementById('loadingIndicator'));
+                }
+            },
+            // 加载进度回调
+            function (xhr) {
+                const progress = Math.round((xhr.loaded / xhr.total) * 100);
+                const progressFill = document.getElementById('progressFill');
+                if (progressFill) {
+                    progressFill.style.width = `${progress}%`;
+                }
+                const loadingText = document.querySelector('#loadingIndicator > div:first-child');
+                if (loadingText) {
+                    loadingText.textContent = `正在加载三维文物模型... ${progress}%`;
+                }
+            },
+            // 加载错误回调
+            function (error) {
+                // 简化错误处理
+                let errorDetail = '未知错误';
+                if (error.message) errorDetail = error.message;
+                if (error.statusText) errorDetail = error.statusText;
+                
+                // 移除加载指示器
+                if (document.getElementById('loadingIndicator')) {
+                    modelContainer.removeChild(document.getElementById('loadingIndicator'));
+                }
+                
+                // 显示加载失败提示
+                const errorMessage = document.createElement('div');
+                errorMessage.style.cssText = `
+                    position: absolute;
+                    bottom: 100px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 0, 0, 0.8);
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    z-index: 1001;
+                    font-size: 14px;
+                    text-align: center;
+                    max-width: 80%;
+                `;
+                
+                // 根据模型类型显示不同的错误信息
+                if (config.type === 'fbx') {
+                    errorMessage.textContent = `FBX模型加载失败: ${errorDetail}\n请检查网络连接或THREE.js版本兼容性`;
+                } else if (config.type === 'glb') {
+                    errorMessage.textContent = `GLB模型加载失败: ${errorDetail}\n请检查网络连接、文件路径或THREE.js版本兼容性`;
+                } else {
+                    errorMessage.textContent = `模型加载失败: ${errorDetail}\n可能是文件路径错误或网络问题`;
+                }
+                modelContainer.appendChild(errorMessage);
+                
+                // 3秒后移除错误提示
+                setTimeout(() => {
+                    if (modelContainer.contains(errorMessage)) {
+                        modelContainer.removeChild(errorMessage);
+                    }
+                }, 3000);
+                
+                // 如果加载失败，创建一个备用的几何体
+                const geometry = new THREE.TorusKnotGeometry(1.2, 0.4, 128, 16);
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: 0xd4a056, // 青铜器色调
+                    shininess: 40,
+                    specular: 0xffffff,
+                    emissive: 0x2a1a0a,
+                    emissiveIntensity: 0.1
+                });
+                model = new THREE.Mesh(geometry, material);
+                scene.add(model);
+            }
+        );
+    }
+    
+    // 延迟加载默认模型，让页面先完成基础渲染
+    setTimeout(() => {
+        loadModel('default');
+    }, 500);
+    
+    // 添加模型选择器事件监听
+    document.getElementById('modelSelector').addEventListener('change', function() {
+        const selectedModel = this.value;
+        loadModel(selectedModel);
+    });
+
+    // 控制变量
+    let isDragging = false;
+    let previousMousePosition = { x: 0, y: 0 };
+    
+    // 鼠标交互
+    document.getElementById('threeJsScene').addEventListener('mousedown', (e) => {
+        isDragging = true;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+    
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        
+        const deltaMove = {
+            x: e.clientX - previousMousePosition.x,
+            y: e.clientY - previousMousePosition.y
+        };
+        
+        model.rotation.y += deltaMove.x * 0.01;
+        model.rotation.x += deltaMove.y * 0.01;
+        
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+        needsRender = true; // 拖动时标记需要重新渲染
+    });
+    
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+    
+    // 触摸支持
+    document.getElementById('threeJsScene').addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+            isDragging = true;
+            previousMousePosition = { 
+                x: e.touches[0].clientX, 
+                y: e.touches[0].clientY 
+            };
+        }
+    });
+    
+    window.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        
+        const deltaMove = {
+            x: e.touches[0].clientX - previousMousePosition.x,
+            y: e.touches[0].clientY - previousMousePosition.y
+        };
+        
+        model.rotation.y += deltaMove.x * 0.01;
+        model.rotation.x += deltaMove.y * 0.01;
+        
+        previousMousePosition = { 
+            x: e.touches[0].clientX, 
+            y: e.touches[0].clientY 
+        };
+        needsRender = true; // 触摸拖动时标记需要重新渲染
+    });
+    
+    window.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+
+    // 移除了模型控制按钮功能
+
+    // 更高效的渲染循环 - 仅在需要时渲染
+    let lastRenderTime = 0;
+    const frameBudget = 16; // 约60fps
+    let needsRender = true; // 标记是否需要重新渲染
+    
+    function animate(timestamp) {
+        // 限制渲染帧率，避免过度消耗性能
+        if (timestamp - lastRenderTime < frameBudget) {
+            requestAnimationFrame(animate);
+            return;
+        }
+        
+        lastRenderTime = timestamp;
+        
+        // 仅在需要时渲染，避免不必要的渲染调用
+        if (needsRender) {
+            renderer.render(scene, camera);
+            needsRender = false;
+        }
+        
+        requestAnimationFrame(animate);
+    }
+    
+    // 开始动画循环
+    requestAnimationFrame(animate);
+    
+    // 优化THREE.js渲染器设置
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.shadowMap.enabled = false; // 禁用阴影以提高性能
+    renderer.autoClear = false; // 避免不必要的清除操作
+
+    // 响应式处理优化版
+    let resizeTimeout;
+    function handleResize() {
+        // 防抖处理，避免频繁调整
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            const modelContainer = document.querySelector('.model-container');
+            const width = modelContainer.offsetWidth;
+            const height = modelContainer.offsetHeight;
+            
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            
+            // 如果模型已加载，标记需要重新渲染
+            if (model) {
+                needsRender = true;
+            }
+        }, 50);
+    }
+    
+    window.addEventListener('resize', handleResize);
+    // 初始调用以确保正确尺寸
+    handleResize();
+
+    // 页面加载完成后的动画
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
+        
+        // 显示加载完成提示
+        setTimeout(() => {
+            console.log('页面加载完成');
+        }, 500);
+    });
+    </script>
+
+</body></html>

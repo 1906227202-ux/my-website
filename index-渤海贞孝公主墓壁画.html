@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>渤海贞孝公主墓壁画 - 文物幻方数字博物馆</title>
+  <style>
+    /* 全局样式重置与基础配置（复用项目风格） */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    /* 定义主题颜色变量，与主站保持一致 */
+    :root {
+      --primary-color: #c3272b; /* 主题红色 */
+      --secondary-color: #d9a862; /* 辅助金色 */
+      --text-color: #333;
+      --bg-color: #faf7f2;
+      --card-bg: #fff;
+      --hover-color: #9e1f23;
+    }
+    body {
+      background-color: var(--bg-color); /* 页面背景色 */
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: var(--primary-color); /* 与主站导航一致，默认使用主题色 */
+      transition: color 0.3s ease;
+    }
+    a:hover {
+      color: var(--hover-color);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    /* 顶部导航栏（与主站风格统一） */
+    header {
+      background-color: var(--card-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color); /* 主题红色 */
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo::before {
+      content: "⦿";
+      color: var(--primary-color);
+      font-size: 1rem;
+      animation: pulse 2s infinite;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    .nav-links a {
+      font-weight: 500;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--primary-color);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .auth-buttons button {
+      padding: 0.5rem 1.25rem;
+      border-radius: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 500;
+    }
+    .auth-buttons button:hover {
+      background-color: var(--hover-color); /* 加深红色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(195, 39, 43, 0.2);
+    }
+
+    /* 文物详情区：图片 + 文字简介 */
+    .artifact-detail {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap; /* 响应式时自动换行 */
+      gap: 2.5rem;
+    }
+    .detail-img {
+      flex: 1 1 400px; /* 图片区域弹性收缩，最小宽度400px */
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-top: 5.5rem;
+    }
+    .detail-img:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+    .detail-img {
+      flex: 1 1 400px; /* 图片区域弹性收缩，最小宽度400px */
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 400px; /* 固定高度 */
+    }
+    .detail-img img {
+      width: 100%;
+      height: 100%;
+      display: block; /* 消除图片底部间隙 */
+      transition: transform 0.5s ease;
+      object-fit: cover; /* 确保图片与容器大小一致，保持比例 */
+    }
+    .detail-img:hover img {
+      transform: scale(1.03);
+    }
+    .detail-text {
+      flex: 1 1 300px; /* 文字区域弹性收缩，最小宽度300px */
+      padding: 1.5rem;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    }
+    .detail-title {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color); /* 使用主题色 */
+      font-weight: bold;
+      border-bottom: 2px solid var(--secondary-color);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+    }
+    .detail-meta {
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      font-style: italic;
+    }
+    .detail-desc {
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+    .detail-desc p {
+      margin-bottom: 1rem;
+      text-align: justify;
+    }
+
+    /* 相关推荐区：34省文物联动推荐 */
+    .related-recommendations {
+      max-width: 1200px;
+      margin: 4rem auto 3rem;
+      padding: 0 1.5rem;
+    }
+    .related-title {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      color: var(--primary-color);
+      text-align: center;
+      position: relative;
+      padding-bottom: 1rem;
+    }
+    .related-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background-color: var(--secondary-color);
+      border-radius: 2px;
+    }
+    .related-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .related-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .related-card:hover {
+      transform: translateY(-8px); /* 悬浮上移动画 */
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .related-img-container {
+      height: 200px;
+      overflow: hidden;
+    }
+    .related-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 图片自适应裁剪 */
+      transition: transform 0.5s ease;
+    }
+    .related-card:hover .related-img {
+      transform: scale(1.08);
+    }
+    .related-content {
+      padding: 1.25rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .related-title-card {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    .related-desc-short {
+      color: #666;
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+    .detail-btn-related {
+      padding: 0.6rem 1.25rem;
+      border-radius: 25px;
+      background-color: var(--secondary-color); /* 推荐卡片按钮色 */
+      color: white;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+    .detail-btn-related:hover {
+      background-color: #c38b4d; /* 按钮 hover 色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(217, 168, 98, 0.3);
+    }
+
+    /* 响应式适配（手机/平板优先） */
+    @media (max-width: 992px) {
+      .artifact-detail {
+        gap: 2rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+      .nav-container {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+      .artifact-detail {
+        flex-direction: column; /* 手机端图片在上，文字在下 */
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      .detail-img {
+        flex: 1 1 100%;
+      }
+      .detail-text {
+        flex: 1 1 100%;
+        padding: 1.25rem;
+      }
+      .detail-title {
+        font-size: 1.8rem;
+      }
+      .related-cards {
+        grid-template-columns: 1fr; /* 手机下单列布局 */
+        gap: 1.5rem;
+      }
+      .related-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    /* 动画效果 */
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* 页面加载动画 */
+    .artifact-detail, .related-recommendations {
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* 收藏和书签按钮样式 - 集成到简介区域 */
+    .fav-bookmark-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    .fav-btn, .book-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 500;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    .fav-btn {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+    .fav-btn:hover {
+        background-color: #ffeaa7;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+    }
+    .book-btn {
+        background-color: #cce5ff;
+        color: #004085;
+        border: 1px solid #b3d9ff;
+    }
+    .book-btn:hover {
+        background-color: #b3d9ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏（复用主站导航） -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">数字文物库</div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/首页.png" alt="首页" style="width: 20px; height: 20px; vertical-align: middle;">
+            首页
+          </a></li>
+          <li><a href="../a/导览.html.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/导览.png" alt="导览" style="width: 20px; height: 20px; vertical-align: middle;">
+           导览
+          </a></li>
+          <li><a href="../index.分类.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/藏品.png" alt="藏品" style="width: 20px; height: 20px; vertical-align: middle;">
+            藏品
+          </a></li>
+          <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html#" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/游戏.png" alt="游戏" style="width: 20px; height: 20px; vertical-align: middle;">
+           游戏
+          </a></li>
+          <li><a href="../my_account.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/我的.png" alt="我的" style="width: 20px; height: 20px; vertical-align: middle;">
+            我的
+          </a></li>
+      
+      
+  </header>
+
+  <!-- 文物详情区 -->
+  <section class="artifact-detail">
+    <!-- 文物图片（使用本地img文件夹中的文物图片） -->
+    <div class="detail-img">
+      <img src="文物图/img/渤海贞孝公主墓壁画（吉林）.jpg" alt="渤海贞孝公主墓壁画">
+    </div>
+    <!-- 文字简介 -->
+    <div class="detail-text">
+      <h2 class="detail-title">渤海贞孝公主墓壁画</h2>
+      <div class="detail-meta">唐代 · 渤海国文物</div>
+      <div class="detail-desc">
+        <p>渤海贞孝公主墓壁画，1980年出土于吉林省和龙市龙水乡龙头山，是渤海国时期（698-926年）的重要壁画艺术作品，现藏于吉林省博物院。</p>
+        <p>贞孝公主墓是渤海国第三代王大钦茂第四女的墓葬，墓中保存有精美的壁画，主要描绘了侍从、乐队、仪仗队等人物形象。壁画采用工笔重彩技法，线条流畅，色彩鲜艳，人物形象生动自然，服饰细节丰富。壁画中的人物服饰、发型和器具都具有典型的唐代风格，同时也融入了渤海国的民族特色。</p>
+        <p>渤海贞孝公主墓壁画是研究渤海国历史、文化、艺术以及与唐朝关系的重要实物资料。它充分展示了渤海国作为"海东盛国"的文化繁荣，以及中原文化对东北地区的深远影响。壁画的发现填补了渤海国绘画史的空白，为了解唐代边疆少数民族地区的艺术发展提供了宝贵的第一手资料。</p>
+      </div>
+      
+      <!-- 收藏和书签按钮 -->
+      <div class="fav-bookmark-container">
+        <button class="fav-btn" title="收藏">★ 收藏</button>
+        <button class="book-btn" title="书签">☆ 书签</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 相关推荐区（从34省文物中关联推荐） -->
+  <section class="related-recommendations">
+    <h2 class="related-title">同地域/同期文物推荐</h2>
+    <div class="related-cards">
+      <!-- 推荐卡片1：西汉马王堆T型帛画 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/西汉马王堆T型帛画（湖南）.jpg" alt="西汉马王堆T型帛画" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">西汉马王堆T型帛画</h3>
+          <p class="related-desc-short">
+            1972年湖南长沙马王堆汉墓出土的T型帛画，描绘了墓主人升仙的场景，是中国古代绘画艺术的珍品，色彩鲜艳，内容丰富。
+          </p>
+          <a href="index-西汉马王堆T型帛画.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片2：东汉铜车马 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/东汉铜车马（贵州）.jpg" alt="东汉铜车马" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">东汉铜车马</h3>
+          <p class="related-desc-short">
+            贵州出土的东汉时期青铜车马模型，工艺精湛，造型逼真，是研究汉代西南地区交通和青铜铸造技术的重要实物资料。
+          </p>
+          <a href="index-东汉铜车马.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片3：西汉金缕玉衣 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/西汉金缕玉衣（河北）.jpg" alt="西汉金缕玉衣" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">西汉金缕玉衣</h3>
+          <p class="related-desc-short">
+            河北满城汉墓出土的中山靖王刘胜及其妻窦绾的殓服，由数千片玉片和金线编织而成，代表了汉代玉殓葬制度的最高水平。
+          </p>
+          <a href="index-西汉金缕玉衣.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+// Get page ID (from filename)
+var pageId = window.location.pathname.split('/').pop();
+
+// Initialize button states
+function initButtonStates() {
+    var favBtn = document.querySelector('.fav-btn');
+    var bookBtn = document.querySelector('.book-btn');
+    
+    // Check localStorage status
+    if (localStorage.getItem('fav_' + pageId)) {
+        favBtn.style.backgroundColor = '#ffc107'; // 激活状态：橙色
+        favBtn.style.color = '#ffffff';
+        favBtn.style.borderColor = '#ffc107';
+    } else {
+        favBtn.style.backgroundColor = '#fff3cd'; // 默认状态：浅黄色
+        favBtn.style.color = '#856404';
+        favBtn.style.borderColor = '#ffeaa7';
+    }
+    if (localStorage.getItem('book_' + pageId)) {
+        bookBtn.style.backgroundColor = '#007bff'; // 激活状态：蓝色
+        bookBtn.style.color = '#ffffff';
+        bookBtn.style.borderColor = '#007bff';
+    } else {
+        bookBtn.style.backgroundColor = '#cce5ff'; // 默认状态：浅蓝色
+        bookBtn.style.color = '#004085';
+        bookBtn.style.borderColor = '#b3d9ff';
+    }
+}
+
+// Set up favorite button click event
+function setupFavButton() {
+    var favBtn = document.querySelector('.fav-btn');
+    favBtn.addEventListener('click', function() {
+        if (localStorage.getItem('fav_' + pageId)) {
+            localStorage.removeItem('fav_' + pageId);
+            this.textContent = '★ 收藏';
+            this.style.backgroundColor = '#fff3cd';
+            this.style.color = '#856404';
+            this.style.borderColor = '#ffeaa7';
+            alert('已取消收藏');
+        } else {
+            localStorage.setItem('fav_' + pageId, 'true');
+            this.textContent = '★ 已收藏';
+            this.style.backgroundColor = '#ffc107';
+            this.style.color = '#ffffff';
+            this.style.borderColor = '#ffc107';
+            alert('收藏成功');
+        }
+    });
+}
+
+// Set up bookmark button click event
+function setupBookButton() {
+    var bookBtn = document.querySelector('.book-btn');
+    bookBtn.addEventListener('click', function() {
+        if (localStorage.getItem('book_' + pageId)) {
+            localStorage.removeItem('book_' + pageId);
+            this.textContent = '☆ 书签';
+            this.style.backgroundColor = '#cce5ff';
+            this.style.color = '#004085';
+            this.style.borderColor = '#b3d9ff';
+            alert('已取消书签');
+        } else {
+            localStorage.setItem('book_' + pageId, 'true');
+            this.textContent = '☆ 已添加书签';
+            this.style.backgroundColor = '#007bff';
+            this.style.color = '#ffffff';
+            this.style.borderColor = '#007bff';
+            alert('书签添加成功');
+        }
+    });
+}
+
+// Execute initialization when page loads
+window.addEventListener('load', function() {
+    initButtonStates();
+    setupFavButton();
+    setupBookButton();
+});
+</script>
+
+</body></html>

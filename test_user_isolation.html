@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试用户数据隔离功能</title>
+    <style>
+        body {
+            font-family: "Microsoft Yahei", sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2 {
+            color: #c3272b;
+        }
+        .test-section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #c3272b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #9e1f23;
+        }
+        pre {
+            background-color: #f8f8f8;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>用户数据隔离功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 测试准备</h2>
+        <p>此页面用于测试不同用户账户之间的数据隔离功能。测试将模拟两个用户登录并操作收藏、书签和浏览历史，然后验证数据是否正确隔离。</p>
+        <button onclick="resetTestData()">重置测试数据</button>
+        <div id="resetResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 用户1操作</h2>
+        <button onclick="loginUser1()">登录用户1</button>
+        <button onclick="addFavoritesForUser1()">添加收藏</button>
+        <button onclick="addBookmarksForUser1()">添加书签</button>
+        <button onclick="addHistoryForUser1()">添加浏览历史</button>
+        <div id="user1Result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 用户2操作</h2>
+        <button onclick="loginUser2()">登录用户2</button>
+        <button onclick="addFavoritesForUser2()">添加收藏</button>
+        <button onclick="addBookmarksForUser2()">添加书签</button>
+        <button onclick="addHistoryForUser2()">添加浏览历史</button>
+        <div id="user2Result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 验证数据隔离</h2>
+        <button onclick="verifyIsolation()">验证数据隔离</button>
+        <div id="verificationResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 查看当前存储数据</h2>
+        <button onclick="viewUserData()">查看用户数据</button>
+        <div id="viewDataResult" class="result"></div>
+    </div>
+    
+    <script>
+        // 生成ID的辅助函数
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // 重置测试数据
+        function resetTestData() {
+            // 清除测试相关的localStorage数据
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('userFavorites');
+            localStorage.removeItem('userBookmarks');
+            localStorage.removeItem('browseHistory');
+            localStorage.removeItem('users');
+            
+            // 创建测试用户数据
+            const users = {
+                'user1': {
+                    username: 'testuser1',
+                    password: 'password123',
+                    id: 'user1',
+                    email: 'test1@example.com'
+                },
+                'user2': {
+                    username: 'testuser2',
+                    password: 'password456',
+                    id: 'user2',
+                    email: 'test2@example.com'
+                }
+            };
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            document.getElementById('resetResult').innerHTML = '<p>✅ 测试数据已重置</p>';
+        }
+        
+        // 登录用户1
+        function loginUser1() {
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            const user1 = users['user1'];
+            
+            if (user1) {
+                localStorage.setItem('currentUser', JSON.stringify(user1));
+                document.getElementById('user1Result').innerHTML += '<p>✅ 用户1已登录: ' + user1.username + '</p>';
+            } else {
+                document.getElementById('user1Result').innerHTML += '<p>❌ 用户1不存在，请先重置测试数据</p>';
+            }
+        }
+        
+        // 登录用户2
+        function loginUser2() {
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            const user2 = users['user2'];
+            
+            if (user2) {
+                localStorage.setItem('currentUser', JSON.stringify(user2));
+                document.getElementById('user2Result').innerHTML += '<p>✅ 用户2已登录: ' + user2.username + '</p>';
+            } else {
+                document.getElementById('user2Result').innerHTML += '<p>❌ 用户2不存在，请先重置测试数据</p>';
+            }
+        }
+        
+        // 用户1添加收藏
+        function addFavoritesForUser1() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user1') {
+                const userFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+                userFavorites['user1'] = ['明洪武釉里红缠枝牡丹纹玉壶春瓶', '马踏飞燕'];
+                localStorage.setItem('userFavorites', JSON.stringify(userFavorites));
+                document.getElementById('user1Result').innerHTML += '<p>✅ 用户1已添加收藏: 明洪武釉里红缠枝牡丹纹玉壶春瓶, 马踏飞燕</p>';
+            } else {
+                document.getElementById('user1Result').innerHTML += '<p>❌ 请先登录用户1</p>';
+            }
+        }
+        
+        // 用户2添加收藏
+        function addFavoritesForUser2() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user2') {
+                const userFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+                userFavorites['user2'] = ['西汉金缕玉衣', '良渚玉琮王'];
+                localStorage.setItem('userFavorites', JSON.stringify(userFavorites));
+                document.getElementById('user2Result').innerHTML += '<p>✅ 用户2已添加收藏: 西汉金缕玉衣, 良渚玉琮王</p>';
+            } else {
+                document.getElementById('user2Result').innerHTML += '<p>❌ 请先登录用户2</p>';
+            }
+        }
+        
+        // 用户1添加书签
+        function addBookmarksForUser1() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user1') {
+                const userBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+                userBookmarks['user1'] = ['明洪武釉里红缠枝牡丹纹玉壶春瓶', '春秋铸客大鼎'];
+                localStorage.setItem('userBookmarks', JSON.stringify(userBookmarks));
+                document.getElementById('user1Result').innerHTML += '<p>✅ 用户1已添加书签: 明洪武釉里红缠枝牡丹纹玉壶春瓶, 春秋铸客大鼎</p>';
+            } else {
+                document.getElementById('user1Result').innerHTML += '<p>❌ 请先登录用户1</p>';
+            }
+        }
+        
+        // 用户2添加书签
+        function addBookmarksForUser2() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user2') {
+                const userBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+                userBookmarks['user2'] = ['西汉金缕玉衣', '唐代石刻胡旋舞墓门'];
+                localStorage.setItem('userBookmarks', JSON.stringify(userBookmarks));
+                document.getElementById('user2Result').innerHTML += '<p>✅ 用户2已添加书签: 西汉金缕玉衣, 唐代石刻胡旋舞墓门</p>';
+            } else {
+                document.getElementById('user2Result').innerHTML += '<p>❌ 请先登录用户2</p>';
+            }
+        }
+        
+        // 用户1添加浏览历史
+        function addHistoryForUser1() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user1') {
+                const browseHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+                browseHistory['user1'] = [
+                    {id: '明洪武釉里红缠枝牡丹纹玉壶春瓶', timestamp: new Date().toISOString()},
+                    {id: '马踏飞燕', timestamp: new Date().toISOString()},
+                    {id: '春秋铸客大鼎', timestamp: new Date().toISOString()}
+                ];
+                localStorage.setItem('browseHistory', JSON.stringify(browseHistory));
+                document.getElementById('user1Result').innerHTML += '<p>✅ 用户1已添加浏览历史</p>';
+            } else {
+                document.getElementById('user1Result').innerHTML += '<p>❌ 请先登录用户1</p>';
+            }
+        }
+        
+        // 用户2添加浏览历史
+        function addHistoryForUser2() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (currentUser && currentUser.id === 'user2') {
+                const browseHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+                browseHistory['user2'] = [
+                    {id: '西汉金缕玉衣', timestamp: new Date().toISOString()},
+                    {id: '良渚玉琮王', timestamp: new Date().toISOString()},
+                    {id: '唐代石刻胡旋舞墓门', timestamp: new Date().toISOString()}
+                ];
+                localStorage.setItem('browseHistory', JSON.stringify(browseHistory));
+                document.getElementById('user2Result').innerHTML += '<p>✅ 用户2已添加浏览历史</p>';
+            } else {
+                document.getElementById('user2Result').innerHTML += '<p>❌ 请先登录用户2</p>';
+            }
+        }
+        
+        // 验证数据隔离
+        function verifyIsolation() {
+            const resultDiv = document.getElementById('verificationResult');
+            resultDiv.innerHTML = '';
+            
+            // 获取存储的数据
+            const userFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+            const userBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+            const browseHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+            
+            let allTestsPassed = true;
+            
+            // 验证收藏数据隔离
+            if (userFavorites['user1'] && userFavorites['user2']) {
+                const user1Favorites = userFavorites['user1'];
+                const user2Favorites = userFavorites['user2'];
+                
+                // 检查用户1的收藏是否正确
+                const user1FavoritesCorrect = user1Favorites.includes('明洪武釉里红缠枝牡丹纹玉壶春瓶') && 
+                                           user1Favorites.includes('马踏飞燕') && 
+                                           user1Favorites.length === 2;
+                
+                // 检查用户2的收藏是否正确
+                const user2FavoritesCorrect = user2Favorites.includes('西汉金缕玉衣') && 
+                                           user2Favorites.includes('良渚玉琮王') && 
+                                           user2Favorites.length === 2;
+                
+                if (user1FavoritesCorrect && user2FavoritesCorrect) {
+                    resultDiv.innerHTML += '<p>✅ 收藏数据隔离测试通过</p>';
+                } else {
+                    resultDiv.innerHTML += '<p>❌ 收藏数据隔离测试失败</p>';
+                    resultDiv.innerHTML += '<p>用户1收藏: ' + JSON.stringify(user1Favorites) + '</p>';
+                    resultDiv.innerHTML += '<p>用户2收藏: ' + JSON.stringify(user2Favorites) + '</p>';
+                    allTestsPassed = false;
+                }
+            } else {
+                resultDiv.innerHTML += '<p>❌ 收藏数据不完整，请确保已添加测试数据</p>';
+                allTestsPassed = false;
+            }
+            
+            // 验证书签数据隔离
+            if (userBookmarks['user1'] && userBookmarks['user2']) {
+                const user1Bookmarks = userBookmarks['user1'];
+                const user2Bookmarks = userBookmarks['user2'];
+                
+                // 检查用户1的书签是否正确
+                const user1BookmarksCorrect = user1Bookmarks.includes('明洪武釉里红缠枝牡丹纹玉壶春瓶') && 
+                                            user1Bookmarks.includes('春秋铸客大鼎') && 
+                                            user1Bookmarks.length === 2;
+                
+                // 检查用户2的书签是否正确
+                const user2BookmarksCorrect = user2Bookmarks.includes('西汉金缕玉衣') && 
+                                            user2Bookmarks.includes('唐代石刻胡旋舞墓门') && 
+                                            user2Bookmarks.length === 2;
+                
+                if (user1BookmarksCorrect && user2BookmarksCorrect) {
+                    resultDiv.innerHTML += '<p>✅ 书签数据隔离测试通过</p>';
+                } else {
+                    resultDiv.innerHTML += '<p>❌ 书签数据隔离测试失败</p>';
+                    resultDiv.innerHTML += '<p>用户1书签: ' + JSON.stringify(user1Bookmarks) + '</p>';
+                    resultDiv.innerHTML += '<p>用户2书签: ' + JSON.stringify(user2Bookmarks) + '</p>';
+                    allTestsPassed = false;
+                }
+            } else {
+                resultDiv.innerHTML += '<p>❌ 书签数据不完整，请确保已添加测试数据</p>';
+                allTestsPassed = false;
+            }
+            
+            // 验证浏览历史数据隔离
+            if (browseHistory['user1'] && browseHistory['user2']) {
+                const user1History = browseHistory['user1'];
+                const user2History = browseHistory['user2'];
+                
+                // 检查用户1的浏览历史数量是否正确
+                const user1HistoryCorrect = user1History.length === 3 &&
+                                           user1History.some(item => item.id === '明洪武釉里红缠枝牡丹纹玉壶春瓶') &&
+                                           user1History.some(item => item.id === '马踏飞燕') &&
+                                           user1History.some(item => item.id === '春秋铸客大鼎');
+                
+                // 检查用户2的浏览历史数量是否正确
+                const user2HistoryCorrect = user2History.length === 3 &&
+                                           user2History.some(item => item.id === '西汉金缕玉衣') &&
+                                           user2History.some(item => item.id === '良渚玉琮王') &&
+                                           user2History.some(item => item.id === '唐代石刻胡旋舞墓门');
+                
+                if (user1HistoryCorrect && user2HistoryCorrect) {
+                    resultDiv.innerHTML += '<p>✅ 浏览历史数据隔离测试通过</p>';
+                } else {
+                    resultDiv.innerHTML += '<p>❌ 浏览历史数据隔离测试失败</p>';
+                    resultDiv.innerHTML += '<p>用户1历史数量: ' + user1History.length + '</p>';
+                    resultDiv.innerHTML += '<p>用户2历史数量: ' + user2History.length + '</p>';
+                    allTestsPassed = false;
+                }
+            } else {
+                resultDiv.innerHTML += '<p>❌ 浏览历史数据不完整，请确保已添加测试数据</p>';
+                allTestsPassed = false;
+            }
+            
+            // 总体结果
+            if (allTestsPassed) {
+                resultDiv.innerHTML += '<p style="color: green; font-weight: bold;">✅ 所有数据隔离测试通过！</p>';
+            } else {
+                resultDiv.innerHTML += '<p style="color: red; font-weight: bold;">❌ 部分测试失败，请检查实现</p>';
+            }
+        }
+        
+        // 查看当前存储的数据
+        function viewUserData() {
+            const resultDiv = document.getElementById('viewDataResult');
+            resultDiv.innerHTML = '';
+            
+            // 获取并显示存储的数据
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const userFavorites = JSON.parse(localStorage.getItem('userFavorites') || '{}');
+            const userBookmarks = JSON.parse(localStorage.getItem('userBookmarks') || '{}');
+            const browseHistory = JSON.parse(localStorage.getItem('browseHistory') || '{}');
+            
+            resultDiv.innerHTML += '<h3>当前登录用户:</h3>';
+            resultDiv.innerHTML += '<pre>' + JSON.stringify(currentUser, null, 2) + '</pre>';
+            
+            resultDiv.innerHTML += '<h3>所有用户数据:</h3>';
+            resultDiv.innerHTML += '<pre>' + JSON.stringify(users, null, 2) + '</pre>';
+            
+            resultDiv.innerHTML += '<h3>用户收藏数据:</h3>';
+            resultDiv.innerHTML += '<pre>' + JSON.stringify(userFavorites, null, 2) + '</pre>';
+            
+            resultDiv.innerHTML += '<h3>用户书签数据:</h3>';
+            resultDiv.innerHTML += '<pre>' + JSON.stringify(userBookmarks, null, 2) + '</pre>';
+            
+            resultDiv.innerHTML += '<h3>用户浏览历史数据:</h3>';
+            resultDiv.innerHTML += '<pre>' + JSON.stringify(browseHistory, null, 2) + '</pre>';
+        }
+    </script>
+</body>
+</html>

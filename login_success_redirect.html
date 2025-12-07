@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录成功 - 文物幻方</title>
+    <style>
+        /* 全局样式 */
+        :root {
+            --primary-red: #9a2827;
+            --primary-blue: #146c94;
+            --success-color: #28a745;
+            --text-dark: #333;
+            --text-light: #666;
+            --background-light: #f8f9fa;
+            --shadow: 0 8px 24px rgba(0,0,0,0.1);
+            --shadow-hover: 0 12px 32px rgba(0,0,0,0.15);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+        
+        /* 主容器样式 */
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        /* 背景装饰 */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(154,40,39,0.05) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .container > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 成功图标样式 */
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+            color: white;
+            font-size: 50px;
+            box-shadow: 0 8px 20px rgba(40,167,69,0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* 标题样式 */
+        h1 {
+            color: var(--success-color);
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        /* 段落样式 */
+        p {
+            margin-bottom: 30px;
+            font-size: 18px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        /* 按钮样式 */
+        .button-primary {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--primary-red), #b22f2e);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: var(--transition);
+            margin-bottom: 20px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(154,40,39,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .button-primary:hover {
+            background: linear-gradient(135deg, #7a1c1b, #9a2827);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(154,40,39,0.4);
+        }
+        
+        .button-primary:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(154,40,39,0.3);
+        }
+        
+        .button-primary::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .button-primary:active::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* 备用链接样式 */
+        .alternative {
+            font-size: 16px;
+            color: #888;
+        }
+        
+        .alternative a {
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .alternative a:hover {
+            color: #7a1c1b;
+        }
+        
+        .alternative a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-red);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .alternative a:hover::after {
+            transform: scaleX(1);
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        /* 倒计时指示器 */
+        .countdown {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+        
+        /* 动画定义 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 8px 20px rgba(40,167,69,0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 12px 28px rgba(40,167,69,0.4);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 8px 20px rgba(40,167,69,0.3);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 25px;
+                margin: 20px;
+            }
+            
+            .success-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+                margin-bottom: 25px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            p {
+                font-size: 16px;
+            }
+            
+            .button-primary {
+                padding: 12px 30px;
+                font-size: 16px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-icon">✓</div>
+        <h1>登录成功！</h1>
+        <p>您已成功登录文物幻方系统，即将为您跳转到主页面。</p>
+        <button class="button-primary" id="redirect-button">立即进入主页面 <span class="loading"></span></button>
+        <div class="countdown" id="countdown">3秒后自动跳转...</div>
+        <div class="alternative">
+            如果页面没有自动跳转，请<a href="index.分类.html" id="manual-link">点击此处</a>
+        </div>
+    </div>
+    
+    <script>
+        // 增强的跳转逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            const redirectButton = document.getElementById('redirect-button');
+            const manualLink = document.getElementById('manual-link');
+            const countdown = document.getElementById('countdown');
+            const targetUrl = 'index.分类.html';
+            let redirectCountdown = 3;
+            let countdownInterval;
+            
+            // 记录详细日志
+            console.log('跳转页面加载时间:', new Date().toISOString());
+            console.log('目标路径:', targetUrl);
+            console.log('登录状态检查:', {
+                isLoggedIn: localStorage.getItem('isLoggedIn'),
+                hasToken: !!localStorage.getItem('loginToken'),
+                hasUser: !!localStorage.getItem('currentUser')
+            });
+            
+            // 验证登录状态
+            function validateLoginStatus() {
+                try {
+                    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                    const hasToken = !!localStorage.getItem('loginToken');
+                    const hasUser = !!localStorage.getItem('currentUser');
+                    
+                    if (!isLoggedIn || !hasToken || !hasUser) {
+                        console.warn('登录状态不完整，可能需要重新登录');
+                        // 不阻止跳转，但提供警告
+                    }
+                    
+                    return true;
+                } catch (error) {
+                    console.error('验证登录状态时出错:', error);
+                    return true; // 即使验证失败也允许跳转，但会有警告
+                }
+            }
+            
+            // 安全跳转函数
+            function safeRedirect() {
+                // 验证登录状态
+                validateLoginStatus();
+                
+                try {
+                    console.log('开始跳转流程');
+                    
+                    // 检查目标URL
+                    if (!targetUrl || targetUrl.trim() === '') {
+                        throw new Error('目标URL为空');
+                    }
+                    
+                    // 防止跨域跳转
+                    if (targetUrl.startsWith('http://') || targetUrl.startsWith('https://')) {
+                        const currentOrigin = window.location.origin;
+                        const targetOrigin = new URL(targetUrl).origin;
+                        
+                        if (targetOrigin !== currentOrigin) {
+                            console.warn('检测到跨域跳转请求，使用replace避免历史记录问题');
+                            window.location.replace(targetUrl);
+                            return;
+                        }
+                    }
+                    
+                    // 使用replace以避免在用户点击后退时返回到登录成功页面
+                    console.log(`执行跳转到: ${targetUrl}`);
+                    window.location.replace(targetUrl);
+                } catch (error) {
+                    console.error('跳转过程中发生错误:', error);
+                    
+                    // 显示错误信息并提供替代方案
+                    countdown.textContent = '跳转失败，请手动点击按钮';
+                    countdown.style.color = '#dc3545';
+                    
+                    // 创建错误提示
+                    const errorContainer = document.createElement('div');
+                    errorContainer.style.marginTop = '20px';
+                    errorContainer.style.padding = '15px';
+                    errorContainer.style.background = '#f8d7da';
+                    errorContainer.style.color = '#721c24';
+                    errorContainer.style.borderRadius = '8px';
+                    errorContainer.style.fontSize = '14px';
+                    errorContainer.innerHTML = `
+                        <p>跳转遇到问题，您可以：</p>
+                        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                            <button onclick="window.location.href='${targetUrl}'" style="
+                                background: #dc3545;
+                                color: white;
+                                border: none;
+                                padding: 8px 16px;
+                                border-radius: 4px;
+                                cursor: pointer;
+                                font-size: 14px;
+                            ">重试跳转</button>
+                            <button onclick="window.location.href='auth.html'" style="
+                                background: #6c757d;
+                                color: white;
+                                border: none;
+                                padding: 8px 16px;
+                                border-radius: 4px;
+                                cursor: pointer;
+                                font-size: 14px;
+                            ">返回登录</button>
+                        </div>
+                    `;
+                    
+                    // 插入错误提示
+                    redirectButton.parentNode.insertBefore(errorContainer, redirectButton.nextSibling);
+                }
+            }
+            
+            // 设置倒计时
+            function startCountdown() {
+                countdownInterval = setInterval(function() {
+                    redirectCountdown--;
+                    countdown.textContent = `${redirectCountdown}秒后自动跳转...`;
+                    
+                    if (redirectCountdown <= 0) {
+                        clearInterval(countdownInterval);
+                        safeRedirect();
+                    }
+                }, 1000);
+            }
+            
+            // 按钮点击事件
+            redirectButton.addEventListener('click', function() {
+                // 清除倒计时
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                }
+                
+                // 添加点击反馈
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+                
+                // 立即跳转
+                safeRedirect();
+            });
+            
+            // 手动链接点击事件
+            manualLink.addEventListener('click', function(e) {
+                // 清除倒计时
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                }
+                
+                // 记录用户操作
+                console.log('用户选择手动跳转');
+                
+                // 不阻止默认行为，让链接正常工作
+            });
+            
+            // 键盘支持
+            document.addEventListener('keydown', function(e) {
+                // Enter或Space键触发跳转
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    redirectButton.click();
+                }
+                // Escape键返回登录页
+                else if (e.key === 'Escape') {
+                    window.location.href = 'auth.html';
+                }
+            });
+            
+            // 页面可见性变化处理
+            document.addEventListener('visibilitychange', function() {
+                // 如果页面变为不可见，清除倒计时以避免不必要的跳转
+                if (document.hidden) {
+                    if (countdownInterval) {
+                        clearInterval(countdownInterval);
+                    }
+                    countdown.textContent = '跳转暂停，请点击按钮继续';
+                } else {
+                    // 页面重新可见时，重新开始倒计时
+                    startCountdown();
+                }
+            });
+            
+            // 开始倒计时
+            startCountdown();
+        });
+    </script>
+</body>
+</html>

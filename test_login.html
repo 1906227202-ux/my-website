@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录测试</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .test-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .btn-primary {
+            background-color: #9a2827;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #801c1c;
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #9a2827;
+            color: #9a2827;
+        }
+        .btn-outline:hover {
+            background-color: #f0f0f0;
+        }
+        p {
+            margin-top: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>登录状态测试</h1>
+        <p>使用以下按钮测试不同的登录状态场景</p>
+        <div class="test-buttons">
+            <button class="btn btn-primary" id="login-test-btn">模拟登录状态</button>
+            <button class="btn btn-outline" id="logout-test-btn">模拟退出登录</button>
+            <button class="btn btn-outline" id="view-account-btn">查看我的账户</button>
+        </div>
+    </div>
+
+    <script>
+        // 模拟登录功能
+        document.getElementById('login-test-btn').addEventListener('click', function() {
+            // 获取当前时间
+            const currentTime = new Date().toISOString();
+            
+            // 获取之前的登录信息
+            const previousUserInfo = JSON.parse(localStorage.getItem('currentUser')) || {};
+            
+            // 创建测试用户数据，包含上次登录时间
+            const testUser = {
+                username: '测试用户',
+                email: 'test@example.com',
+                registrationDate: '2024-01-01',
+                loginTime: currentTime,
+                lastLoginTime: previousUserInfo.loginTime || currentTime, // 首次登录时上次登录时间等于当前登录时间
+                loggedIn: true
+            };
+
+            // 保存登录信息到localStorage
+            localStorage.setItem('currentUser', JSON.stringify(testUser));
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('loginToken', 'test-token-' + Date.now());
+            
+            // 检查是否是首次登录
+            const isFirstLogin = !previousUserInfo.loginTime;
+            const message = isFirstLogin 
+                ? '已模拟首次登录成功！\n用户信息已保存到localStorage\n点击"查看我的账户"按钮测试' 
+                : '已模拟再次登录成功！\n上次登录时间已记录\n点击"查看我的账户"按钮测试';
+                
+            alert(message);
+        });
+
+        // 模拟退出登录功能
+        document.getElementById('logout-test-btn').addEventListener('click', function() {
+            // 清除所有登录相关信息
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loginToken');
+            localStorage.removeItem('userInfo');
+            localStorage.removeItem('userData');
+            
+            alert('已模拟退出登录！\n所有登录状态数据已清除\n点击"查看我的账户"按钮测试');
+        });
+
+        // 查看我的账户页面
+        document.getElementById('view-account-btn').addEventListener('click', function() {
+            window.location.href = 'my_account.html';
+        });
+
+        // 显示当前localStorage中的数据（用于调试）
+        function showStorageInfo() {
+            console.log('当前localStorage数据:');
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                console.log(`${key}:`, localStorage.getItem(key));
+            }
+        }
+
+        // 页面加载时显示localStorage信息
+        window.addEventListener('load', showStorageInfo);
+    </script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>春秋铸客大鼎 - 文物幻方数字博物馆</title>
+  <style>
+    /* 全局样式重置与基础配置（复用项目风格） */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    /* 定义主题颜色变量，与主站保持一致 */
+    :root {
+      --primary-color: #c3272b; /* 主题红色 */
+      --secondary-color: #d9a862; /* 辅助金色 */
+      --text-color: #333;
+      --bg-color: #faf7f2;
+      --card-bg: #fff;
+      --hover-color: #9e1f23;
+    }
+    body {
+      background-color: var(--bg-color); /* 页面背景色 */
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: var(--primary-color); /* 与主站导航一致，默认使用主题色 */
+      transition: color 0.3s ease;
+    }
+    a:hover {
+      color: var(--hover-color);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    /* 顶部导航栏（与主站风格统一） */
+    header {
+      background-color: var(--card-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color); /* 主题红色 */
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo::before {
+      content: "⦿";
+      color: var(--primary-color);
+      font-size: 1rem;
+      animation: pulse 2s infinite;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    .nav-links a {
+      font-weight: 500;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--primary-color);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .auth-buttons button {
+      padding: 0.5rem 1.25rem;
+      border-radius: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 500;
+    }
+    .auth-buttons button:hover {
+      background-color: var(--hover-color); /* 加深红色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(195, 39, 43, 0.2);
+    }
+
+    /* 文物详情区：图片 + 文字简介 */
+    .artifact-detail {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap; /* 响应式时自动换行 */
+      gap: 2.5rem;
+    }
+    .detail-img {
+      flex: 1 1 400px; /* 图片区域弹性收缩，最小宽度400px */
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .detail-img:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+    .detail-img img {
+      width: 100%;
+      height: auto;
+      display: block; /* 消除图片底部间隙 */
+      transition: transform 0.5s ease;
+    }
+    .detail-img:hover img {
+      transform: scale(1.03);
+    }
+    .detail-text {
+      flex: 1 1 300px; /* 文字区域弹性收缩，最小宽度300px */
+      padding: 1.5rem;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    }
+    .detail-title {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color); /* 使用主题色 */
+      font-weight: bold;
+      border-bottom: 2px solid var(--secondary-color);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+    }
+    .detail-meta {
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      font-style: italic;
+    }
+    .detail-desc {
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+    .detail-desc p {
+      margin-bottom: 1rem;
+      text-align: justify;
+    }
+
+    /* 相关推荐区：34省文物联动推荐 */
+    .related-recommendations {
+      max-width: 1200px;
+      margin: 4rem auto 3rem;
+      padding: 0 1.5rem;
+    }
+    .related-title {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      color: var(--primary-color);
+      text-align: center;
+      position: relative;
+      padding-bottom: 1rem;
+    }
+    .related-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background-color: var(--secondary-color);
+      border-radius: 2px;
+    }
+    .related-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .related-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .related-card:hover {
+      transform: translateY(-8px); /* 悬浮上移动画 */
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .related-img-container {
+      height: 200px;
+      overflow: hidden;
+    }
+    .related-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 图片自适应裁剪 */
+      transition: transform 0.5s ease;
+    }
+    .related-card:hover .related-img {
+      transform: scale(1.08);
+    }
+    .related-content {
+      padding: 1.25rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .related-title-card {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    .related-desc-short {
+      color: #666;
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+    .detail-btn-related {
+      padding: 0.6rem 1.25rem;
+      border-radius: 25px;
+      background-color: var(--secondary-color); /* 推荐卡片按钮色 */
+      color: white;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+    .detail-btn-related:hover {
+      background-color: #c38b4d; /* 按钮 hover 色 */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(217, 168, 98, 0.3);
+    }
+
+    /* 响应式适配（手机/平板优先） */
+    @media (max-width: 992px) {
+      .artifact-detail {
+        gap: 2rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+      .nav-container {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+      .artifact-detail {
+        flex-direction: column; /* 手机端图片在上，文字在下 */
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      .detail-img {
+        flex: 1 1 100%;
+      }
+      .detail-text {
+        flex: 1 1 100%;
+        padding: 1.25rem;
+      }
+      .detail-title {
+        font-size: 1.8rem;
+      }
+      .related-cards {
+        grid-template-columns: 1fr; /* 手机下单列布局 */
+        gap: 1.5rem;
+      }
+      .related-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    /* 动画效果 */
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* 页面加载动画 */
+    .artifact-detail, .related-recommendations {
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* 收藏和书签按钮样式 */
+    .fav-bookmark-container {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .fav-btn, .book-btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 25px;
+      border: 2px solid;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    .fav-btn {
+      background-color: #fff3cd;
+      color: #856404;
+      border-color: #ffeaa7;
+    }
+    .fav-btn:hover {
+      background-color: #ffeaa7;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 207, 85, 0.3);
+    }
+    .book-btn {
+      background-color: #cce5ff;
+      color: #004085;
+      border-color: #b8daff;
+    }
+    .book-btn:hover {
+      background-color: #b8daff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(54, 162, 235, 0.3);
+    }
+  </style>
+</head>
+  <body>
+  <!-- 顶部导航栏（复用主站导航） -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">数字文物库</div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/首页.png" alt="首页" style="width: 20px; height: 20px; vertical-align: middle;">
+            首页
+          </a></li>
+          <li><a href="../a/导览.html.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/导览.png" alt="导览" style="width: 20px; height: 20px; vertical-align: middle;">
+           导览
+          </a></li>
+          <li><a href="../index.分类.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/藏品.png" alt="藏品" style="width: 20px; height: 20px; vertical-align: middle;">
+            藏品
+          </a></li>
+          <li><a href="file:///D:/%E6%96%87%E7%89%A9%E5%B9%BB%E6%96%B9/index-Untitled-.html#" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/游戏.png" alt="游戏" style="width: 20px; height: 20px; vertical-align: middle;">
+           游戏
+          </a></li>
+          <li><a href="../my_account.html" style="display: flex; align-items: center; gap: 0.5rem;">
+            <img src="文物图/图标/我的.png" alt="我的" style="width: 20px; height: 20px; vertical-align: middle;">
+            我的
+          </a></li>
+      
+      
+  </header>
+
+  <!-- 文物详情区 -->
+  <section class="artifact-detail">
+    <!-- 文物图片（使用本地img文件夹中的文物图片） -->
+    <div class="detail-img">
+      <img src="文物图/img/春秋铸客大鼎（安徽）.jpg" alt="春秋铸客大鼎">
+    </div>
+    <!-- 文字简介 -->
+    <div class="detail-text">
+      <h2 class="detail-title">春秋铸客大鼎</h2>
+      <div class="detail-meta">春秋时期 · 楚国青铜器</div>
+      <div class="detail-desc">
+        <p>春秋铸客大鼎，又称楚大鼎，1933年出土于安徽省寿县朱家集李三孤堆楚王墓，是春秋时期楚国青铜器的代表作品，现藏于安徽博物院。</p>
+        <p>该鼎通高113厘米，口径93厘米，重达400公斤，是中国现存最大的青铜鼎之一。鼎身呈圆形，深腹，圜底，三蹄足，双附耳。鼎口沿上铸有"铸客为集脰、造脰、鸣腋为之"12字铭文，记载了铸造工匠的名字和制作过程。鼎身纹饰精美，采用浅浮雕技法，装饰有蟠螭纹和云雷纹，展现了楚国青铜铸造的高超技艺。</p>
+        <p>铸客大鼎不仅是一件实用的礼器，更是春秋时期楚国国力强盛的象征。它的铸造工艺精湛，体积庞大，反映了楚国在青铜冶炼和铸造方面的卓越成就。作为安徽博物院的"镇院之宝"，铸客大鼎对于研究春秋时期楚国的历史、文化、艺术和科技发展具有不可替代的重要价值。</p>
+      </div>
+      
+      <!-- 收藏和书签按钮 -->
+      <div class="fav-bookmark-container">
+        <button class="fav-btn">☆ 收藏</button>
+        <button class="book-btn">☆ 书签</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 相关推荐区（从34省文物中关联推荐） -->
+  <section class="related-recommendations">
+    <h2 class="related-title">同地域/同期文物推荐</h2>
+    <div class="related-cards">
+      <!-- 推荐卡片1：大克鼎 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/大克鼎（上海）.jpg" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">大克鼎</h3>
+          <p class="related-desc-short">
+            西周晚期青铜器，清光绪十六年陕西扶风县法门寺任村出土，重达201.5公斤，内壁铸有长篇铭文，是研究西周历史的重要资料。
+          </p>
+          <a href="index-大克鼎.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片2：良渚玉琮王 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/良渚玉琮王（浙江）.jpg" alt="良渚玉琮王" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">良渚玉琮王</h3>
+          <p class="related-desc-short">
+            1986年浙江杭州余杭区反山12号墓出土，高8.8厘米，重6.5公斤，是良渚文化中最大、最精美的玉琮，被誉为"玉琮之王"。
+          </p>
+          <a href="index-良渚玉琮王.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+
+      <!-- 推荐卡片3：西汉羽纹铜凤灯 -->
+      <div class="related-card">
+        <div class="related-img-container">
+          <img src="文物图/img/西汉羽纹铜凤灯（广西）.jpg" alt="西汉羽纹铜凤灯" class="related-img">
+        </div>
+        <div class="related-content">
+          <h3 class="related-title-card">西汉羽纹铜凤灯</h3>
+          <p class="related-desc-short">
+            广西合浦出土的西汉时期青铜器，造型精美，设计巧妙，兼具实用性和艺术性，是研究汉代灯具和青铜工艺的重要实物。
+          </p>
+          <a href="index-西汉羽纹铜凤灯.html" class="detail-btn-related">查看详情</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // 获取当前页面ID（用于localStorage存储）
+    const pageId = '春秋铸客大鼎';
+    
+    // 初始化按钮状态
+    function initButtonStates() {
+      const favBtn = document.querySelector('.fav-btn');
+      const bookBtn = document.querySelector('.book-btn');
+      
+      // 初始化收藏按钮状态
+      if (localStorage.getItem(`favorite_${pageId}`) === 'true') {
+        favBtn.textContent = '★ 已收藏';
+        favBtn.style.backgroundColor = '#ffc107';
+        favBtn.style.color = '#fff';
+        favBtn.style.borderColor = '#ffc107';
+      } else {
+        favBtn.textContent = '☆ 收藏';
+        favBtn.style.backgroundColor = '#fff3cd';
+        favBtn.style.color = '#856404';
+        favBtn.style.borderColor = '#ffeaa7';
+      }
+      
+      // 初始化书签按钮状态
+      if (localStorage.getItem(`bookmark_${pageId}`) === 'true') {
+        bookBtn.textContent = '☆ 已添加书签';
+        bookBtn.style.backgroundColor = '#007bff';
+        bookBtn.style.color = '#fff';
+        bookBtn.style.borderColor = '#007bff';
+      } else {
+        bookBtn.textContent = '☆ 书签';
+        bookBtn.style.backgroundColor = '#cce5ff';
+        bookBtn.style.color = '#004085';
+        bookBtn.style.borderColor = '#b8daff';
+      }
+    }
+    
+    // 设置收藏按钮功能
+    function setupFavButton() {
+      const favBtn = document.querySelector('.fav-btn');
+      favBtn.addEventListener('click', function() {
+        if (localStorage.getItem(`favorite_${pageId}`) === 'true') {
+          localStorage.setItem(`favorite_${pageId}`, 'false');
+          favBtn.textContent = '☆ 收藏';
+          favBtn.style.backgroundColor = '#fff3cd';
+          favBtn.style.color = '#856404';
+          favBtn.style.borderColor = '#ffeaa7';
+          alert('已取消收藏');
+        } else {
+          localStorage.setItem(`favorite_${pageId}`, 'true');
+          favBtn.textContent = '★ 已收藏';
+          favBtn.style.backgroundColor = '#ffc107';
+          favBtn.style.color = '#fff';
+          favBtn.style.borderColor = '#ffc107';
+          alert('收藏成功');
+        }
+      });
+    }
+    
+    // 设置书签按钮功能
+    function setupBookButton() {
+      const bookBtn = document.querySelector('.book-btn');
+      bookBtn.addEventListener('click', function() {
+        if (localStorage.getItem(`bookmark_${pageId}`) === 'true') {
+          localStorage.setItem(`bookmark_${pageId}`, 'false');
+          bookBtn.textContent = '☆ 书签';
+          bookBtn.style.backgroundColor = '#cce5ff';
+          bookBtn.style.color = '#004085';
+          bookBtn.style.borderColor = '#b8daff';
+          alert('已取消书签');
+        } else {
+          localStorage.setItem(`bookmark_${pageId}`, 'true');
+          bookBtn.textContent = '☆ 已添加书签';
+          bookBtn.style.backgroundColor = '#007bff';
+          bookBtn.style.color = '#fff';
+          bookBtn.style.borderColor = '#007bff';
+          alert('书签添加成功');
+        }
+      });
+    }
+    
+    // 页面加载时初始化
+    window.addEventListener('load', function() {
+      initButtonStates();
+      setupFavButton();
+      setupBookButton();
+    });
+  </script>
+</body></html>

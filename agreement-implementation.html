@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户协议与隐私政策</title>
+    <style>
+        /* 全局样式 */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 协议勾选区域 */
+        .agreement-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .agreement-section label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .agreement-section input[type="checkbox"] {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 900px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-secondary {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 协议内容样式 */
+        .policy-section {
+            margin-bottom: 30px;
+        }
+
+        .policy-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .policy-section p {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h2>注册</h2>
+    
+    <!-- 协议勾选区域 -->
+    <div class="agreement-section">
+        <label for="agreement-checkbox">
+            <input type="checkbox" id="agreement-checkbox">
+            我已阅读并同意 <strong>用户协议</strong> 和 <strong>隐私政策</strong>
+        </label>
+    </div>
+
+    <!-- 注册按钮 -->
+    <div>
+        <button type="submit" id="register-btn" disabled>
+            注册
+        </button>
+    </div>
+
+    <!-- 协议模态框 -->
+    <div id="agreement-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>用户协议与隐私政策</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- 用户协议内容 -->
+                <div class="policy-section">
+                    <h3>一、用户协议</h3>
+                    <p><strong>1. 服务条款</strong></p>
+                    <p>欢迎使用本平台服务。本协议旨在规范您与平台之间的权利义务关系，请您仔细阅读并理解本协议的全部内容。</p>
+                    <p><strong>2. 用户责任</strong></p>
+                    <p>您应确保在平台上提供的所有信息真实、准确、完整。您应对自己的账户安全负责，不得将账户信息泄露给他人。</p>
+                    <p><strong>3. 知识产权</strong></p>
+                    <p>平台上的所有内容（包括但不限于文字、图片、音频、视频等）均受知识产权法律保护，未经授权不得擅自使用。</p>
+                    <p><strong>4. 服务终止</strong></p>
+                    <p>如果您违反本协议的任何条款，平台有权终止向您提供服务。</p>
+                    <p><strong>5. 责任限制</strong></p>
+                    <p>平台不对因不可抗力或第三方原因导致的服务中断或数据损失承担责任。</p>
+                </div>
+
+                <!-- 隐私政策内容 -->
+                <div class="policy-section">
+                    <h3>二、隐私政策</h3>
+                    <p><strong>1. 信息收集</strong></p>
+                    <p>我们可能收集您的个人信息，包括但不限于姓名、邮箱、手机号码、地址等，以提供更好的服务。</p>
+                    <p><strong>2. 信息使用</strong></p>
+                    <p>收集的信息将用于服务提供、用户管理、营销活动等目的，不会用于其他未经授权的用途。</p>
+                    <p><strong>3. 信息共享</strong></p>
+                    <p>我们不会将您的个人信息泄露给第三方，除非得到您的明确同意或法律要求。</p>
+                    <p><strong>4. 信息安全</strong></p>
+                    <p>我们采取合理的安全措施保护您的个人信息，防止未经授权的访问、使用或泄露。</p>
+                    <p><strong>5. 政策变更</strong></p>
+                    <p>我们保留随时更新本隐私政策的权利，更新后将通过平台公告通知您。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="disagree-btn" class="btn btn-secondary">不同意</button>
+                <button id="agree-btn" class="btn btn-primary" disabled>同意 (10s)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const checkbox = document.getElementById('agreement-checkbox');
+        const modal = document.getElementById('agreement-modal');
+        const closeBtn = document.querySelector('.close');
+        const disagreeBtn = document.getElementById('disagree-btn');
+        const agreeBtn = document.getElementById('agree-btn');
+        const registerBtn = document.getElementById('register-btn');
+        let countdownInterval = null;
+
+        // 勾选框点击事件：打开模态框
+        checkbox.addEventListener('click', (e) => {
+            e.preventDefault(); // 阻止默认勾选行为
+            modal.style.display = 'block';
+            startCountdown();
+        });
+
+        // 关闭模态框
+        function closeModal() {
+            modal.style.display = 'none';
+            clearInterval(countdownInterval);
+            resetCountdown();
+        }
+
+        // 重置倒计时
+        function resetCountdown() {
+            agreeBtn.disabled = true;
+            agreeBtn.textContent = '同意 (10s)';
+        }
+
+        // 开始10秒倒计时
+        function startCountdown() {
+            let countdown = 10;
+            countdownInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    agreeBtn.disabled = false;
+                    agreeBtn.textContent = '同意';
+                } else {
+                    agreeBtn.textContent = `同意 (${countdown}s)`;
+                }
+            }, 1000);
+        }
+
+        // 关闭按钮事件
+        closeBtn.addEventListener('click', closeModal);
+
+        // 不同意按钮事件
+        disagreeBtn.addEventListener('click', () => {
+            closeModal();
+            checkbox.checked = false;
+            registerBtn.disabled = true;
+        });
+
+        // 同意按钮事件
+        agreeBtn.addEventListener('click', () => {
+            closeModal();
+            checkbox.checked = true;
+            registerBtn.disabled = false;
+        });
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // 注册按钮点击事件
+        registerBtn.addEventListener('click', () => {
+            if (checkbox.checked) {
+                alert('注册成功！');
+            } else {
+                alert('请先同意用户协议和隐私政策');
+            }
+        });
+    </script>
+</body>
+</html>
